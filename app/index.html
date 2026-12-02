@@ -23,13 +23,16 @@
 </head>
 <body>
 <div class="shell">
-  <div class="head"><div class="title">KTS Tách Đài <span style="font-size:12px;color:#667085;font-weight:650">Unified 1.0.21</span></div><div class="badge">PC tắt vẫn chạy</div></div>
+  <div class="head"><div class="title">KTS Tách Đài <span style="font-size:12px;color:#667085;font-weight:650">Unified 1.0.22</span></div><div class="badge">PC tắt vẫn chạy</div></div>
   <div id="sharedSettings" class="card shared-settings">
     <div class="controls">
       <div><label class="small" for="sharedRegion">Miền dùng chung</label><select id="sharedRegion"><option value="mn">Miền Nam</option><option value="mt">Miền Trung</option><option value="mb">Miền Bắc</option></select></div>
       <div><label class="small" for="sharedDate">Ngày dùng chung</label><input id="sharedDate" type="date"></div>
     </div>
     <label class="today"><input id="sharedToday" type="checkbox" checked> Hôm nay</label>
+    <label class="today"><input id="autoRegion" type="checkbox"> Tự chuyển miền theo giờ (GMT+7)</label>
+    <div class="hint">GMT+7: trước 16:30 Miền Nam; 16:30–trước 17:30 Miền Trung; từ 17:30 Miền Bắc. Tick để khóa chọn miền; bỏ tick để chọn thủ công. Ngày lịch sử được giữ. Chỉ chuyển khi cả ba tab trống, không còn Undo hay thao tác chờ.</div>
+    <div id="autoRegionStatus" class="hint" role="status" aria-live="polite"></div>
     <div id="sharedSchedule" class="schedule">Đang nạp lịch dùng chung…</div>
     <div id="offlineEngineStatus" class="hint" role="status">Đang kiểm tra dữ liệu offline cho engine Đá Vòng…</div>
   </div>
@@ -40,7 +43,7 @@
   </div>
 
   <section id="pane-tach" class="pane active"><iframe id="tachFrame" class="frame" src="../" title="Tách Đài 3 Miền" allow="clipboard-write"></iframe></section>
-  <section id="pane-ngang" class="pane"><iframe id="ngangFrame" class="frame" src="https://wilson86.github.io/tach-dai-ngang/" title="Tách Đài Ngang 3 Miền" allow="clipboard-write"></iframe></section>
+  <section id="pane-ngang" class="pane"><iframe id="ngangFrame" class="frame" src="../../tach-dai-ngang/" title="Tách Đài Ngang 3 Miền" allow="clipboard-write"></iframe></section>
 
   <section id="pane-davong" class="pane">
     <div class="contract">ĐÁ VÒNG: số đá phải đủ 2 chữ số · DX/ĐX tách mọi cặp không đảo · MB cho phép DA trong chế độ Đá Vòng · MN/MT: 2d/3d + DA dùng semantics DX · mỗi cặp giữ nguyên tiền.</div>
@@ -77,7 +80,8 @@
     </div>
   </section>
 </div>
-<script src="./unified-core.js?ux=1.0.21"></script>
+<script src="./auto-region.js?ux=1.0.22&policy=fixed-gmt7"></script>
+<script src="./unified-core.js?ux=1.0.22"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -93,7 +97,7 @@ function setMode(mode){
 modeButtons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 try{setMode(localStorage.getItem('kts_unified_mode_v1')||'tach')}catch(_){setMode('tach')}
 
-function localDateISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function localDateISO(d=new Date()){return KTS_AUTO_REGION.clock(d.getTime()).date}
 function parseLocalDate(v){return new Date(`${v}T12:00:00`)}
 
 const SHARED_SETTINGS_KEY='kts_unified_shared_settings_v1';
@@ -101,7 +105,7 @@ function sharedState(){
   const region=$('sharedRegion').value;
   const today=$('sharedToday').checked;
   const date=$('sharedDate').value||localDateISO();
-  return {region:['mn','mt','mb'].includes(region)?region:'mn',date,today};
+  return {region:['mn','mt','mb'].includes(region)?region:'mn',date,today,auto:autoSettings()};
 }
 function hideChildModeSettings(frameId,state){
   try{
@@ -127,18 +131,23 @@ function hideChildModeSettings(frameId,state){
 function syncFrameSettings(frameId,state){
   try{
     const frame=$(frameId), win=frame&&frame.contentWindow, doc=frame&&frame.contentDocument;
-    if(!win||!doc) return;
+    if(!win||!doc) return false;
     const region=doc.getElementById('region'), date=doc.getElementById('date'), today=doc.getElementById('today');
-    if(!region||!date||!today) return;
+    if(!region||!date||!today) return false;
+    // Embedded modes use the same offline GMT+7 clock as the shell.
+    win.localDateISO=localDateISO;
     region.value=state.region;
+    region.disabled=state.auto?.enabled===true;
     today.checked=state.today;
     date.value=state.date;
     if(typeof win.updateUI==='function') win.updateUI();
     hideChildModeSettings(frameId,state);
-  }catch(_){}
+    return true;
+  }catch(_){return false}
 }
 function syncHiddenDaVong(state){
   $('dvRegion').value=state.region;
+  $('dvRegion').disabled=state.auto?.enabled===true;
   $('dvToday').checked=state.today;
   $('dvDate').value=state.date;
   $('dvDate').disabled=state.today;
@@ -162,9 +171,10 @@ function syncSharedSettings(){
   const state=sharedState();
   try{localStorage.setItem(SHARED_SETTINGS_KEY,JSON.stringify(state));}catch(_){}
   syncHiddenDaVong(state);
-  syncFrameSettings('tachFrame',state);
-  syncFrameSettings('ngangFrame',state);
+  const tachSynced=syncFrameSettings('tachFrame',state);
+  const ngangSynced=syncFrameSettings('ngangFrame',state);
   updateSharedSchedule();
+  return tachSynced&&ngangSynced;
 }
 function loadSharedSettings(){
   const date=$('sharedDate'), region=$('sharedRegion'), today=$('sharedToday');
@@ -175,8 +185,10 @@ function loadSharedSettings(){
     if(['mn','mt','mb'].includes(saved.region)) region.value=saved.region;
     if(typeof saved.today==='boolean') today.checked=saved.today;
     if(saved.date) date.value=saved.date;
+    $('autoRegion').checked=saved.auto?.enabled===true;
   }catch(_){}
-  syncSharedSettings();
+  if(!$('autoRegion').checked)syncSharedSettings();
+  else syncHiddenDaVong(sharedState());
 }
 function engine(){
   const w=$('tachFrame').contentWindow;
@@ -250,12 +262,97 @@ $('dvCutSelection').addEventListener('pointerdown',rememberDvSelection);
 $('dvCutSelection').addEventListener('touchstart',rememberDvSelection,{passive:true});
 $('dvCutSelection').addEventListener('click',async()=>{const el=$('dvOutput');rememberDvSelection();let a=dvLastSelection.start,b=dvLastSelection.end;const ca=el.selectionStart??0,cb=el.selectionEnd??ca;if(cb>ca){a=ca;b=cb}if(!(b>a)){setDvStatus('Chưa chọn phần kết quả cần cắt.','err');return}const selectedPayload=bettingPayloadFromDisplay(el.value.slice(a,b));if(!selectedPayload){setDvStatus('Phần chọn không có tin cược để cắt.','err');return}const copied=await writeDvClipboardText(selectedPayload);if(!copied){setDvStatus('Không thể ghi phần đã cắt vào bộ nhớ tạm. Tin chưa bị xóa.','err');return}el.value=el.value.slice(0,a)+el.value.slice(b);el.setSelectionRange(a,a);dvLastSelection={start:0,end:0};const count=bettingPayloadFromDisplay(el.value).split(/\r?\n/).filter(Boolean).length;if(count===0)$('dvInput').value='';$('dvResultLabel').textContent=`Kết quả (${count})`;setDvStatus(count===0?'Đã cắt + copy · đã xóa tin gốc':'Đã cắt + copy · tin gốc giữ đến khi cắt hết kết quả của tin đó','ok')});
 $('dvCopy').addEventListener('click',async()=>{const text=bettingPayloadFromDisplay($('dvOutput').value);if(!text)return;const ok=await writeDvClipboardText(text);setDvStatus(ok?'Đã copy kết quả cược (không kèm gạch phân nhóm)':'Không thể ghi bộ nhớ tạm.',ok?'ok':'err')});
-$('sharedRegion').addEventListener('change',syncSharedSettings);
+let lockedRegion=null;
+$('sharedRegion').addEventListener('change',()=>{
+  if($('autoRegion').checked){$('sharedRegion').value=lockedRegion;checkAutoRegion();return}
+  syncSharedSettings();checkAutoRegion();
+});
 $('sharedDate').addEventListener('change',()=>{$('sharedToday').checked=false;syncSharedSettings()});
 $('sharedToday').addEventListener('change',syncSharedSettings);
-$('tachFrame').addEventListener('load',()=>{syncSharedSettings();try{const w=engine();if(w.KTS_BUSINESS_ENGINE.ENGINE_SHA256===EXPECTED_ENGINE)setDvStatus('Engine 046935 đã sẵn sàng.','ok')}catch(e){setDvStatus(String(e.message||e),'err')}});
-$('ngangFrame').addEventListener('load',syncSharedSettings);
+$('tachFrame').addEventListener('load',()=>{hideChildModeSettings('tachFrame',sharedState());updateSharedSchedule();if(!$('autoRegion').checked)syncSharedSettings();else checkAutoRegion();try{const w=engine();if(w.KTS_BUSINESS_ENGINE.ENGINE_SHA256===EXPECTED_ENGINE)setDvStatus('Engine 046935 đã sẵn sàng.','ok')}catch(e){setDvStatus(String(e.message||e),'err')}});
+$('ngangFrame').addEventListener('load',()=>{hideChildModeSettings('ngangFrame',sharedState());updateSharedSchedule();if(!$('autoRegion').checked)syncSharedSettings();else checkAutoRegion()});
 loadSharedSettings();
+
+function autoSettings(){return {enabled:$('autoRegion').checked,today:$('sharedToday').checked}}
+function updateAutoRegionLock(){
+  const enabled=$('autoRegion').checked;
+  if(enabled&&lockedRegion===null)lockedRegion=$('sharedRegion').value;
+  if(!enabled)lockedRegion=null;
+  $('sharedRegion').disabled=enabled;$('dvRegion').disabled=enabled;
+  for(const id of ['tachFrame','ngangFrame'])try{
+    const region=$(id).contentDocument?.getElementById('region');if(region)region.disabled=enabled;
+  }catch(_){}
+}
+function saveAutoSettings(){
+  try{localStorage.setItem(SHARED_SETTINGS_KEY,JSON.stringify(sharedState()))}catch(_){
+    $('autoRegionStatus').textContent='Không lưu được lựa chọn trên thiết bị này.';return false;
+  }return true;
+}
+function idleAutoFrames(){
+  const states=[];
+  for(const id of ['tachFrame','ngangFrame']){
+    const f=$(id),w=f?.contentWindow,d=f?.contentDocument;
+    if(!w||!d||d.readyState!=='complete'||typeof w.getUnifiedAutoRegionState!=='function')return false;
+    const state=w.getUnifiedAutoRegionState();
+    if(state.engine!==EXPECTED_ENGINE||['region','date','today'].some(k=>!d.getElementById(k))||typeof w.updateUI!=='function')return false;
+    states.push(state);
+  }
+  states.push(window.KTS_DV_UI?.getAutoRegionState?.());
+  // Persisted state also holds the transition, including invalid/unrestored ledgers.
+  for(const key of ['tachDaiMobileExactOutputLedgerV1','tachDaiNgangExactOutputLedgerV1','KTS_DAVONG_WORKING_ROWS_V1'])
+    if(localStorage.getItem(key))return false;
+  if(sessionStorage.getItem('KTS_UNIFIED_SHARED_INPUT_V1'))return false;
+  return KTS_AUTO_REGION.allIdle(states);
+}
+function checkAutoRegion(){
+  updateAutoRegionLock();
+  const out=$('autoRegionStatus'),settings=autoSettings();
+  if(!settings.enabled){out.textContent='Tự chuyển đang tắt.';return false}
+  if(!settings.today){out.textContent='Đang giữ ngày đã chọn; bật Hôm nay để dùng tự chuyển.';return false}
+  const next=KTS_AUTO_REGION.target(settings,Date.now());
+  const old=[];
+  try{
+    if(!idleAutoFrames()){out.textContent='Đang hoãn: còn dữ liệu, Undo, thao tác chờ hoặc tab chưa xác minh được. Giữ nguyên miền/ngày.';return false}
+    for(const ids of [['sharedRegion','sharedDate','sharedToday'],['dvRegion','dvDate','dvToday']])
+      for(const id of ids){const el=$(id);old.push({el,value:el.value,checked:el.checked,disabled:el.disabled})}
+    for(const id of ['tachFrame','ngangFrame'])for(const key of ['region','date','today']){
+      const el=$(id).contentDocument.getElementById(key);old.push({el,value:el.value,checked:el.checked,disabled:el.disabled});
+    }
+    const matches=old.every(({el})=>el.type==='checkbox'?el.checked===true:
+      el.tagName==='SELECT'?el.value===next.region:el.value===next.date);
+    if(matches){out.textContent='Tự chuyển GMT+7 đang bật · '+next.region.toUpperCase()+' · '+next.date;return true}
+    // Synchronous application: the idle preflight and all three settings writes
+    // run in one event-loop turn. No parser, Run, Cut or send is invoked.
+    $('sharedRegion').value=next.region;$('sharedDate').value=next.date;
+    if(!syncSharedSettings())throw Error('SYNC_FAILED');
+    const synced=['tachFrame','ngangFrame'].every(id=>{
+      const d=$(id).contentDocument;return d.getElementById('region').value===next.region&&d.getElementById('date').value===next.date;
+    });
+    if(!synced)throw Error('SYNC_NOT_CONFIRMED');
+    lockedRegion=next.region;
+    out.textContent='Tự chuyển GMT+7 đang bật · '+next.region.toUpperCase()+' · '+next.date;
+    return true;
+  }catch(_){
+    // Roll back settings only. No source, result, ledger or Undo state is touched.
+    for(const s of old){s.el.value=s.value;s.el.checked=s.checked;s.el.disabled=s.disabled}
+    for(const id of ['tachFrame','ngangFrame'])try{
+      const w=$(id).contentWindow;w.document.getElementById('today').checked=false;w.updateUI();
+    }catch(_){}
+    for(const s of old){s.el.value=s.value;s.el.checked=s.checked;s.el.disabled=s.disabled}
+    for(const id of ['tachFrame','ngangFrame'])try{$(id).contentWindow.saveSettings()}catch(_){}
+    $('autoRegion').checked=false;updateAutoRegionLock();saveAutoSettings();
+    updateSharedSchedule();updateDvSchedule();
+    out.textContent='Tự chuyển đã tắt vì không xác minh được đồng bộ; đã hoàn nguyên lựa chọn. Giữ dữ liệu hiện có.';return false;
+  }
+}
+$('autoRegion').addEventListener('change',()=>{updateAutoRegionLock();saveAutoSettings();checkAutoRegion()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAutoRegion()});
+window.addEventListener('focus',checkAutoRegion);
+window.addEventListener('pageshow',checkAutoRegion);
+// Once per second bounds cutover detection; background throttling is caught on resume.
+setInterval(checkAutoRegion,1000);
+checkAutoRegion();
+
 // The Unified app-scope SW alone cannot intercept offline navigation to ../,
 // where the Tách Đài iframe and canonical engine live. Proactively ensure its
 // OWN root-scope SW is installed too; cache exact engine dependencies in the
@@ -280,9 +377,9 @@ async function prepareOfflineEngine(){
         }
       });
     })));
-    const cache=await caches.open('kts-tach-unified-v1.0.21-mb-dot-raw-guard-046935-source-cut-provenance');
-    const expected=['../','../index.html','../station_calendar.generated.js',
-      '../business_engine.generated.js','./index.html','./unified-core.js?ux=1.0.21'];
+    const cache=await caches.open('kts-tach-unified-v1.0.22-mb-dot-raw-guard-046935-source-cut-provenance-fixed-gmt7');
+    const expected=['./auto-region.js?ux=1.0.22&policy=fixed-gmt7','../','../index.html','../station_calendar.generated.js',
+      '../business_engine.generated.js','./index.html','./unified-core.js?ux=1.0.22'];
     for(const path of expected){
       const request=new URL(path,location.href).href;
       const response=await cache.match(request);

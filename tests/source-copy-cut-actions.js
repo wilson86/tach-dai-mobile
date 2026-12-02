@@ -36,10 +36,10 @@ const ctx={
 ctx.globalThis=ctx;ctx.window=ctx;
 vm.createContext(ctx);
 vm.runInContext(calendar+"\n"+engine+"\n"+script+
- "\nglobalThis.__api={run,initGroupedResults,cutSelectedOutput,copyLedgerWork,parseExactOutputLedger,restorePersistedExactOutputLedger,serializeExactOutputLedger,renderLedgerWork,records:()=>outputRecords.map(r=>({...r})),input:inputEl,output:outputEl,region:regionEl,date:dateEl,undo:()=>document.getElementById('undoBtn').events.click()};",ctx);
+ "\nglobalThis.__api={run,initGroupedResults,cutSelectedOutput,copyLedgerWork,parseExactOutputLedger,restorePersistedExactOutputLedger,serializeExactOutputLedger,renderLedgerWork,records:()=>outputRecords.map(r=>({...r})),select:i=>{checkedResultRecordIndexes.clear();checkedResultRecordIndexes.add(i)},input:inputEl,output:outputEl,region:regionEl,date:dateEl,undo:()=>document.getElementById('undoBtn').events.click()};",ctx);
 const p=ctx.__api;
 const groups=()=>els.resultGroups.children;
-const rows=()=>els.ledgerWorkRows.children;
+const rows=()=>p.records().filter(r=>r.alive);
 async function main(){
  p.initGroupedResults();p.region.value="mn";p.date.value="2026-10-15";
  const full="2d 89 98 b5n dx2,5n\n2d 19 b15n";
@@ -57,26 +57,28 @@ async function main(){
  assert.equal(p.input.value,full);
  assert.equal(p.output.value,originalOutput);
  // Child row partial CUT uses local ledger: upper shows only readable results.
- p.input.value=firstLine;p.run();
+ p.input.value=firstLine;p.run(); const initialCount=rows().length; assert.ok(initialCount>=3);
  const checkbox=groups()[0].children[3].children[0];
  checkbox.checked=true;checkbox.events.change();
  await p.cutSelectedOutput();
  const ledger=p.input.value;
  assert.ok(ledger.startsWith("[[KTS_EXACT_OUTPUT_LEDGER_V1]]\n"));
  assert.equal(p.input.style.display,"none");
- assert.equal(rows().length,2);
+ assert.equal(rows().length,initialCount-1);
  // Copy nguồn while in ledger state MUST never export the technical JSON.
  await els.sourceCopyBtn.events.click();
  assert.equal(clipboard.value,p.output.value);
  assert.ok(!clipboard.value.includes("[[KTS_EXACT_OUTPUT_LEDGER_V1]]"));
- // Cắt dòng nguồn with one selected upper row maps to existing wager ledger.
- const upper=rows()[0].children[0];upper.checked=true;upper.events.change();
- await els.sourceCutBtn.events.click();
- assert.equal(rows().length,1);
- assert.equal(p.output.value.split("\n").length,1);
- p.run();assert.equal(p.output.value.split("\n").length,1);
+ // Source is now a read-only reference. Only RESULT selection may Cut.
+ assert.equal(els.ledgerSourceView.value,firstLine);
+ assert.match(html,/<textarea id="ledgerSourceView" readonly/u);
+ p.select(p.records().findIndex(r=>r.alive));
+ await p.cutSelectedOutput();
+ assert.equal(rows().length,initialCount-2);
+ assert.equal(p.output.value.split("\n").length,initialCount-2);
+ p.run();assert.equal(p.output.value.split("\n").length,initialCount-2);
  p.undo();assert.equal(p.input.value,ledger);
- assert.equal(rows().length,2);
+ assert.equal(rows().length,initialCount-1);
  console.log("SOURCE ACTIONS AND HUMAN-READABLE LEDGER: PASS");
 }
 main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});

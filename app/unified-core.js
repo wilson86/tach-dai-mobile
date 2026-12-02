@@ -175,7 +175,7 @@
 ;(function installUnifiedMobileUx(){
   'use strict';
   if(typeof document==='undefined') return;
-  const UX_VERSION='1.0.21';
+  const UX_VERSION='1.0.22';
 
   function selectAllText(el){
     if(!el) return;
@@ -267,7 +267,12 @@
     const el=$('dvStatus');if(!el)return;
     el.textContent=value;el.className='status '+kind;
   }
+  let autoRegionClipboardPending=0;
   async function copy(text){
+    autoRegionClipboardPending++;
+    try{return await copyWithClipboard(text)}finally{autoRegionClipboardPending--}
+  }
+  async function copyWithClipboard(text){
     if(!text)return false;
     try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}}catch(_){}
     const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';
@@ -693,7 +698,9 @@
       if(ledgerActive){ledgerActive=false;persist();render();}
     });
     maybeRestore();render();
-    window.KTS_DV_UI={beforeRun,beforeClear:snapshot,beforeChatNormalize,noteGeneratedSource};
+    window.KTS_DV_UI={beforeRun,beforeClear:snapshot,beforeChatNormalize,noteGeneratedSource,
+      getAutoRegionState:()=>({schema:'KTS_AUTO_REGION_IDLE_V1',
+        idle:!$('dvInput').value&&!$('dvOutput').value&&!ledgerActive&&!rows.length&&!undoStack.length&&!autoRegionClipboardPending})};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
