@@ -100,7 +100,7 @@ async function testDaVong(){
   const result=[{id:"r1",text:"3d 35 52 dx 5n",alive:true},
     {id:"r2",text:"3d 35 68 dx 5n",alive:true}];
   el("dvInput").value=origin;
-  const ctx={$:el,ledgerActive:false,live:()=>result.filter(r=>r.alive),
+  const ctx={$:el,origin,originalChatText:'',remainingSource:()=>null,ledgerActive:false,live:()=>result.filter(r=>r.alive),
     picked:()=>result.filter(r=>r.alive),activeGroups:()=>[{id:"g1"}],
     selectionBindings:[],groupList(){},undoStack:[]};
   const draw=scopedFunction(code,"  function render(){","\n  async function cut(){","render",ctx);

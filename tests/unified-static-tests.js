@@ -164,7 +164,7 @@ assert.match(app,/data-mode="tach"/);
 assert.match(app,/data-mode="ngang"/);
 assert.match(app,/data-mode="davong"/);
 assert.match(app,/KTS_BUSINESS_ENGINE\.ENGINE_SHA256/);
-assert.match(app,/https:\/\/wilson86\.github\.io\/tach-dai-ngang\//);
+assert.ok(app.includes('../../tach-dai-ngang/'));
 assert.match(app,/id="dvSelectAllInput"/);
 assert.match(app,/id="dvCutSelection"/);
 assert.match(app,/id="dvSelectAllOutput"/);

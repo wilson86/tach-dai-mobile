@@ -1,6 +1,6 @@
 {
-  "version": "1.0.21",
-  "updated": "2026-10-24",
+  "version": "1.0.22",
+  "updated": "2026-12-02",
   "business_engine_sha256": "046935677f9d88468b71246410444c27435c72e1415aeb359c799452584c36eb",
   "contract": "DX_DA_NUMBER_PAIRS_CONTEXTUAL_V2",
   "modes": [
@@ -26,7 +26,10 @@
     "davong_group_select_button",
     "davong_selected_and_remaining_counts",
     "shared_input_across_modes",
-    "desktop_phone_same_davong_group_ui"
+    "desktop_phone_same_davong_group_ui",
+    "opt_in_auto_region_gmt7",
+    "configured_ordered_cutovers",
+    "idle_only_atomic_three_mode_sync"
   ],
-  "notes": "Stage-only MB leading-dot normalization, raw-prefix Router safety gate, unchanged business engine; NOT DEPLOYED"
+  "notes": "Review candidate; requires Mobile 2.0.33 and Ngang 1.0.31 idle capabilities. No deploy."
 }
