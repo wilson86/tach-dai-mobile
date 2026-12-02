@@ -41,18 +41,23 @@ async function main(){
  const url='http://127.0.0.1:'+server.address().port+'/tach-dai-mobile/app/';
  const ready=`!!window.KTS_DV_UI&&['tachFrame','ngangFrame'].every(id=>document.getElementById(id).contentWindow?.getUnifiedAutoRegionState)`;
  await call('Page.navigate',{url});await wait(ready);
- await check('initial off with no unapproved default hours',`!$('autoRegion').checked&&['autoMN','autoMT','autoMB'].every(id=>!$(id).value)`);
- await evaluate(`$('autoMN').value='08:00';$('autoMT').value='16:15';$('autoMB').value='18:30';$('autoRegion').checked=true;saveAutoSettings();checkAutoRegion()`);
+ await check('initial off, manual unlocked, no time configuration UI',`!$('autoRegion').checked&&!$('sharedRegion').disabled&&!document.querySelector('input[type=time]')&&!$('autoRegionTimes')`);
+ await evaluate(`$('autoRegion').checked=true;saveAutoSettings();checkAutoRegion()`);
  const synchronized=`['tachFrame','ngangFrame'].every(id=>{const d=$(id).contentDocument;return d.getElementById('region').value===$('sharedRegion').value&&d.getElementById('date').value===$('sharedDate').value})&&$('dvRegion').value===$('sharedRegion').value&&$('dvDate').value===$('sharedDate').value`;
  await check('three real tabs synchronized at first boundary',`$('sharedRegion').value==='mn'&&${synchronized}`);
- await evaluate(`window.__qaClock=Date.parse('2026-12-02T09:15:00Z');new Promise(r=>setTimeout(r,1200))`);
+ await evaluate(`window.__qaClock=Date.parse('2026-12-02T09:30:00Z');new Promise(r=>setTimeout(r,1200))`);
  await check('installed timer applies a boundary without manual check call',`$('sharedRegion').value==='mt'&&${synchronized}`);
- for(const [stamp,region,date] of [['2026-12-02T09:14:59Z','mn','2026-12-02'],['2026-12-02T09:15:00Z','mt','2026-12-02'],['2026-12-02T11:30:00Z','mb','2026-12-02'],['2026-12-02T17:00:00Z','mb','2026-12-03']]){
+ for(const [stamp,region,date] of [['2026-12-02T09:29:59Z','mn','2026-12-02'],['2026-12-02T09:30:00Z','mt','2026-12-02'],['2026-12-02T10:29:59Z','mt','2026-12-02'],['2026-12-02T10:30:00Z','mb','2026-12-02'],['2026-12-02T16:59:59Z','mb','2026-12-02'],['2026-12-02T17:00:00Z','mn','2026-12-03']]){
   await evaluate(`window.__qaClock=Date.parse('${stamp}');checkAutoRegion()`);
   await check('boundary '+stamp,`$('sharedRegion').value==='${region}'&&$('sharedDate').value==='${date}'&&${synchronized}`);
  }
- await evaluate(`$('sharedRegion').value='mn';$('sharedRegion').dispatchEvent(new Event('change'));`);
- await check('manual region overrides auto and persists',`!$('autoRegion').checked&&!JSON.parse(localStorage.getItem(SHARED_SETTINGS_KEY)).auto.enabled&&$('sharedRegion').value==='mn'`);
+ await check('checked hard-locks all three region selectors',`$('sharedRegion').disabled&&$('dvRegion').disabled&&['tachFrame','ngangFrame'].every(id=>$(id).contentDocument.getElementById('region').disabled)`);
+ await evaluate(`$('sharedRegion').value='mb';$('sharedRegion').dispatchEvent(new Event('change'))`);
+ await check('locked region change event cannot override auto or turn checkbox off',`$('autoRegion').checked&&$('sharedRegion').value==='mn'`);
+ await evaluate(`$('autoRegion').checked=false;$('autoRegion').dispatchEvent(new Event('change'));$('sharedRegion').value='mn';$('sharedRegion').dispatchEvent(new Event('change'));`);
+ await check('unchecked unlocks manual selectors and persists',`!$('autoRegion').checked&&!$('sharedRegion').disabled&&!$('dvRegion').disabled&&['tachFrame','ngangFrame'].every(id=>!$(id).contentDocument.getElementById('region').disabled)&&!JSON.parse(localStorage.getItem(SHARED_SETTINGS_KEY)).auto.enabled&&$('sharedRegion').value==='mn'`);
+ await call('Page.reload');await wait(ready);
+ await check('unchecked state survives reload with all region selectors unlocked',`!$('autoRegion').checked&&!$('sharedRegion').disabled&&!$('dvRegion').disabled&&['tachFrame','ngangFrame'].every(id=>!$(id).contentDocument.getElementById('region').disabled)`);
  await evaluate(`$('autoRegion').checked=true;$('sharedDate').value='2026-10-04';$('sharedDate').dispatchEvent(new Event('change'));checkAutoRegion()`);
  await check('historical date never advances',`$('sharedDate').value==='2026-10-04'&&$('dvDate').value==='2026-10-04'&&$('sharedRegion').value==='mn'`);
  await evaluate(`$('sharedToday').checked=true;syncSharedSettings();saveAutoSettings()`);
@@ -60,37 +65,37 @@ async function main(){
  for(const mode of ['tachFrame','ngangFrame','davong'])for(const kind of ['input','output']){
   await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();`);
   const el=mode==='davong'?`$('dv${kind==='input'?'Input':'Output'}')`:`$('${mode}').contentDocument.getElementById('${kind}')`;
-  await evaluate(`${el}.value='2d 12 34 dx 1n';window.__qaClock=Date.parse('2026-12-02T09:15:00Z');checkAutoRegion()`);
+  await evaluate(`${el}.value='2d 12 34 dx 1n';window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
   await check(mode+' '+kind+' preserved while due',`$('sharedRegion').value==='mn'&&${el}.value==='2d 12 34 dx 1n'`);
   await evaluate(`${el}.value=''`);
  }
  for(const key of ['tachDaiMobileExactOutputLedgerV1','tachDaiNgangExactOutputLedgerV1','KTS_DAVONG_WORKING_ROWS_V1']){
-  await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();localStorage.setItem('${key}','invalid-private-ledger');window.__qaClock=Date.parse('2026-12-02T09:15:00Z');checkAutoRegion()`);
+  await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();localStorage.setItem('${key}','invalid-private-ledger');window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
   await check('uncertain persisted ledger '+key,`$('sharedRegion').value==='mn'&&localStorage.getItem('${key}')==='invalid-private-ledger'`);
   await evaluate(`localStorage.removeItem('${key}')`);
  }
- await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__savedProbe=$('ngangFrame').contentWindow.getUnifiedAutoRegionState;$('ngangFrame').contentWindow.getUnifiedAutoRegionState=undefined;window.__qaClock=Date.parse('2026-12-02T09:15:00Z');checkAutoRegion()`);
+ await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__savedProbe=$('ngangFrame').contentWindow.getUnifiedAutoRegionState;$('ngangFrame').contentWindow.getUnifiedAutoRegionState=undefined;window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
  await check('old or unavailable Ngang holds all settings',`$('sharedRegion').value==='mn'`);
  await evaluate(`$('ngangFrame').contentWindow.getUnifiedAutoRegionState=window.__savedProbe;window.dispatchEvent(new Event('focus'))`);
  await check('foreground catches missed boundary',`$('sharedRegion').value==='mt'&&${synchronized}`);
  // Pending clipboard must hold even when DOM values are empty.
  for(const id of ['tachFrame','ngangFrame']){
-  await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__pendingFrame=$('${id}').contentWindow;Object.defineProperty(__pendingFrame.navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(r=>window.__finishClipboard=r)}});__pendingFrame.writeClipboardText('synthetic probe');window.__qaClock=Date.parse('2026-12-02T09:15:00Z');checkAutoRegion()`);
+  await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__pendingFrame=$('${id}').contentWindow;Object.defineProperty(__pendingFrame.navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(r=>window.__finishClipboard=r)}});__pendingFrame.writeClipboardText('synthetic probe');window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
   await check(id+' in-flight clipboard defers transition',`$('sharedRegion').value==='mn'&&!__pendingFrame.getUnifiedAutoRegionState().idle`);
   await evaluate(`__finishClipboard();new Promise(r=>setTimeout(r,0))`);
  }
  await evaluate(`checkAutoRegion();window.__oldUpdate=$('ngangFrame').contentWindow.updateUI;$('ngangFrame').contentWindow.updateUI=()=>{throw Error('SYNTHETIC_UPDATE_FAILURE')};window.__qaClock=Date.parse('2026-12-02T17:00:00Z');checkAutoRegion()`);
  await check('failed update rolls all settings back across midnight and disables auto',`!$('autoRegion').checked&&$('sharedRegion').value==='mt'&&$('sharedDate').value==='2026-12-02'&&${synchronized}`);
- await evaluate(`$('ngangFrame').contentWindow.updateUI=__oldUpdate;window.__qaClock=Date.parse('2026-12-02T09:15:00Z');$('autoRegion').checked=true;saveAutoSettings();checkAutoRegion()`);
+ await evaluate(`$('ngangFrame').contentWindow.updateUI=__oldUpdate;window.__qaClock=Date.parse('2026-12-02T09:30:00Z');$('autoRegion').checked=true;saveAutoSettings();checkAutoRegion()`);
  // Real parser + source/Cut state, read-only probes must not invalidate it.
- await evaluate(`const w=$('tachFrame').contentWindow;w.document.getElementById('input').value='2d 12 34 dx 4n';w.run();window.__before={input:w.document.getElementById('input').value,output:w.document.getElementById('output').value};window.__qaClock=Date.parse('2026-12-02T11:30:00Z');checkAutoRegion()`);
+ await evaluate(`const w=$('tachFrame').contentWindow;w.document.getElementById('input').value='2d 12 34 dx 4n';w.run();window.__before={input:w.document.getElementById('input').value,output:w.document.getElementById('output').value};window.__qaClock=Date.parse('2026-12-02T10:30:00Z');checkAutoRegion()`);
  await check('real parser results and active ledger remain byte-exact',`(()=>{const d=$('tachFrame').contentDocument;return !!__before.output&&d.getElementById('input').value===__before.input&&d.getElementById('output').value===__before.output&&$('sharedRegion').value==='mt'})()`);
  // Explicit clear leaves Undo history: still not an idle scope transition.
  await evaluate(`$('tachFrame').contentDocument.getElementById('clearBtn').click();checkAutoRegion()`);
  await check('Undo history still defers auto after explicit clear',`$('sharedRegion').value==='mt'&&!$('tachFrame').contentWindow.getUnifiedAutoRegionState().idle`);
  // Reload in isolated profile also checks persisted opt-in and hour choices.
  await call('Page.reload');await wait(ready);
- await check('settings persist after reload',`$('autoRegion').checked&&$('autoMT').value==='16:15'`);
+ await check('checkbox and hard lock persist after reload',`$('autoRegion').checked&&$('sharedRegion').disabled&&!document.querySelector('input[type=time]')`);
  // Warm all installed service workers and their exact scope caches.
  await wait(`navigator.serviceWorker.getRegistrations().then(rs=>rs.length===3&&rs.every(r=>!!r.active))`);
  await evaluate(`prepareOfflineEngine()`);
@@ -102,7 +107,7 @@ async function main(){
  await evaluate(`window.__qaClock=Date.parse('2026-12-02T17:00:00Z');window.dispatchEvent(new Event('pageshow'));checkAutoRegion()`);
  await check('offline GMT+7 midnight with host timezone Los Angeles',`$('sharedDate').value==='2026-12-03'&&${synchronized}`);
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- await check('mobile width exposes checkbox and time inputs',`$('autoRegion').getBoundingClientRect().width>0&&$('autoMB').getBoundingClientRect().right<=innerWidth`);
+ await check('mobile width exposes checkbox without time configuration',`$('autoRegion').getBoundingClientRect().width>0&&$('sharedRegion').getBoundingClientRect().right<=innerWidth&&!document.querySelector('input[type=time]')`);
  await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
  await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();$('dvInput').value='3d 00 11 22 dx 4n';$('dvRun').click()`);
  await evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{}}});$('dvTapResultList').querySelector('.dv-checkbox-row input').click();$('dvCutSelection').click();new Promise(r=>setTimeout(r,30))`);

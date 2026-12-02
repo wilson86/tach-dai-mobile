@@ -23,3 +23,6 @@ assert.match(core,/if\(nativeOutput\) doc\.getElementById\(outputButtonId\)\?\.r
 assert.match(core,/if\(output&&!nativeOutput&&!doc\.getElementById\('resultGroups'\)\)/u);
 assert.equal(app.split("Unified "+version).length-1,1,"displayed Unified version must match metadata once");
 console.log("UNIFIED VERSIONED UX CACHE: PASS");
+
+assert.ok(app.includes('auto-region.js?ux=1.0.22&policy=fixed-gmt7'));
+assert.ok(sw.includes('source-cut-provenance-fixed-gmt7'));

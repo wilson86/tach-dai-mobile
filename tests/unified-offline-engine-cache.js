@@ -75,3 +75,5 @@ function mockWorker(js,scopeUrl){
  }
  console.log("UNIFIED OFFLINE ENGINE SW BOOTSTRAP: PASS");
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
+assert.ok(html.includes('auto-region.js?ux=1.0.22&policy=fixed-gmt7'));
+assert.ok(appSW.includes('source-cut-provenance-fixed-gmt7'));

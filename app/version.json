@@ -28,8 +28,10 @@
     "shared_input_across_modes",
     "desktop_phone_same_davong_group_ui",
     "opt_in_auto_region_gmt7",
-    "configured_ordered_cutovers",
-    "idle_only_atomic_three_mode_sync"
+    "fixed_gmt7_1630_1730",
+    "idle_only_atomic_three_mode_sync",
+    "checkbox_locks_manual_region"
   ],
-  "notes": "Review candidate; requires Mobile 2.0.33 and Ngang 1.0.31 idle capabilities. No deploy."
+  "notes": "Review candidate; requires Mobile 2.0.33 and Ngang 1.0.31 idle capabilities. No deploy.",
+  "auto_region_policy": "FIXED_GMT7_1630_1730_V1"
 }
