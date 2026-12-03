@@ -760,6 +760,12 @@
     shared=text;persist(shared);syncing=true;
     try{
       for(const item of sources()){
+        if(item.el!==origin&&isExactLedger(item.el.value)){
+          // Another mode's remaining-bet ledger is never a shared raw copy,
+          // even when raw input is merely republished during Undo/recovery.
+          modeLocalLedger.set(item.mode,String(item.el.value));
+          seen.set(item.el,String(item.el.value));continue;
+        }
         if(item.el!==origin&&String(item.el.value||'')!==shared)item.el.value=shared;
         seen.set(item.el,String(item.el.value||''));
       }
