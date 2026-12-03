@@ -21,6 +21,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Exact companion source for P0 capability regressions
+        uses: actions/checkout@v4
+        with:
+          repository: wilson86/tach-dai-ngang
+          ref: 74e14ac707f08c781fd6399abd0675f1a06ff1b2
+          path: _ngang_p0
+          persist-credentials: false
       - name: Runtime and syntax
         run: |
           node --version
@@ -32,6 +39,16 @@ jobs:
         run: |
           node tests/davong-checkbox-ui-parity.js
           node tests/unified-ledger-mode-local-cross-frame.js
+      - name: P0 scoped Undo, source ownership and reload guards
+        env:
+          NGANG_ROOT: ${{ github.workspace }}/_ngang_p0
+        run: |
+          node tests/issue6-davong-clear-scope.test.cjs
+          node tests/issue6-shared-clear-event.test.cjs
+          node tests/issue6-cleared-history-copy.test.cjs
+          node tests/issue6-raw-republish-ledger.test.cjs
+          node tests/issue6-readonly-mode-source.test.cjs
+          node tests/issue6-owned-ledger-restore.test.cjs
       - name: Unified parser, pairs, negative cases and cache
         run: |
           node tests/unified-static-tests.js

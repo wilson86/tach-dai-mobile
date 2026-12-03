@@ -91,7 +91,7 @@ function build({tachValue=raw,ngangValue=raw,sessionValue=raw,davongValue=raw}={
  const t=build();t.ngangFrame.contentWindow.getUnifiedAutoRegionState=()=>({schema:'KTS_AUTO_REGION_IDLE_V2',engine:'WRONG',sharedRawClearSafe:true});t.clear.trigger('click');
  assert.equal(t.ngang.value,raw,'Wrong engine preserved');
 }
-for(const folder of [path.resolve(__dirname,'..'),path.resolve(__dirname,'../../ngang')]){
+for(const folder of [path.resolve(__dirname,'..'),path.resolve(process.env.NGANG_ROOT||path.resolve(__dirname,'../../ngang'))]){
  const html=fs.readFileSync(path.join(folder,'index.html'),'utf8');
  const probe=html.match(/window\.getUnifiedAutoRegionState=function\(\)\{[\s\S]*?\n\};/);
  assert.ok(probe,'Shipping child capability exists');

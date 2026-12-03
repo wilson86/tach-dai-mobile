@@ -66,7 +66,7 @@ function build({tachValue=raw,ngangValue=raw,sessionValue=raw,davongValue=raw}={
   return {tach,ngang,davong,tachFrame,ngangFrame,store,clear,output,
     setMode(next){mode=next;},shared(){return store.get("KTS_UNIFIED_SHARED_INPUT_V1")}};
 }
-for(const folder of [path.resolve(__dirname,'..'),path.resolve(__dirname,'../../ngang')]){
+for(const folder of [path.resolve(__dirname,'..'),path.resolve(process.env.NGANG_ROOT||path.resolve(__dirname,'../../ngang'))]){
  const html=fs.readFileSync(path.join(folder,'index.html'),'utf8');
  const scope=html.match(/function validUndoScope\(s\)\{[\s\S]*?\n\}/);
  const probe=html.match(/window\.getUnifiedAutoRegionState=function\(\)\{[\s\S]*?\n\};/);
