@@ -175,7 +175,7 @@
 ;(function installUnifiedMobileUx(){
   'use strict';
   if(typeof document==='undefined') return;
-  const UX_VERSION='1.0.25';
+  const UX_VERSION='1.0.26';
 
   function selectAllText(el){
     if(!el) return;
@@ -280,23 +280,24 @@
     ta.style.left='-9999px';document.body.appendChild(ta);ta.focus();ta.select();
     let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok;
   }
+  function validWorkingRows(items,sets){
+    if(!Array.isArray(items)||!Array.isArray(sets)||items.length>10000||sets.length>10000)return false;
+    if(!items.every(r=>r&&/^r[0-9]+$/.test(r.id)&&typeof r.text==='string'&&
+      typeof r.groupId==='string'&&typeof r.alive==='boolean'&&r.text.length<4096))return false;
+    if(!sets.every(g=>g&&/^g[0-9]+$/.test(g.id)&&
+      (g.type==='pair'||g.type==='plain')&&typeof g.key==='string'&&
+      Array.isArray(g.rowIds)&&g.rowIds.length<=10000&&
+      g.rowIds.every(id=>typeof id==='string')))return false;
+    const itemById=new Map(items.map(r=>[r.id,r])),setById=new Map(sets.map(g=>[g.id,g]));
+    return itemById.size===items.length&&setById.size===sets.length&&
+      items.every(r=>setById.get(r.groupId)?.rowIds.includes(r.id))&&
+      sets.every(g=>g.rowIds.every(id=>itemById.get(id)?.groupId===g.id));
+  }
   function validateLedger(data){
     return !!data&&data.schema===SCHEMA&&data.app==='tach-dai-davong'&&
       data.engine===ENGINE&&data.region===currentRegion()&&data.date===currentDate()&&
       typeof data.origin==='string'&&(data.raw_original===undefined||typeof data.raw_original==='string')&&
-      Array.isArray(data.rows)&&Array.isArray(data.groups)&&
-      data.rows.every(r=>typeof r.id==='string'&&typeof r.text==='string'&&
-        typeof r.groupId==='string'&&typeof r.alive==='boolean'&&r.text.length<4096)&&
-      data.rows.length<=10000&&data.groups.length<=10000&&
-      data.groups.every(g=>g&&/^g[0-9]+$/.test(g.id)&&
-        (g.type==='pair'||g.type==='plain')&&typeof g.key==='string'&&
-        Array.isArray(g.rowIds)&&g.rowIds.length<=10000)&&
-      new Set(data.rows.map(r=>r.id)).size===data.rows.length&&
-      new Set(data.groups.map(g=>g.id)).size===data.groups.length&&
-      data.rows.every(r=>/^r[0-9]+$/.test(r.id)&&
-        data.groups.some(g=>g.id===r.groupId&&g.rowIds.includes(r.id)))&&
-      data.groups.every(g=>g.rowIds.every(id=>
-        data.rows.some(r=>r.id===id&&r.groupId===g.id)));
+      validWorkingRows(data.rows,data.groups);
   }
   function serial(){
     return {schema:SCHEMA,app:'tach-dai-davong',engine:ENGINE,origin,
@@ -315,6 +316,23 @@
       ['mn','mt','mb'].includes(old.scope.region)&&/^\d{4}-\d{2}-\d{2}$/.test(old.scope.date)&&
       (!old.ledgerActive||(old.sourceRegion===old.scope.region&&old.sourceDate===old.scope.date));
   }
+  function validUndoSnapshot(old){
+    if(!(!!old&&typeof old.origin==='string'&&typeof old.input==='string'&&typeof old.output==='string'&&
+      typeof old.ledgerActive==='boolean'&&typeof old.sourceRegion==='string'&&typeof old.sourceDate==='string'&&
+      (old.originalChatText===undefined||typeof old.originalChatText==='string')&&
+      validWorkingRows(old.rows,old.groups)&&Array.isArray(old.selected)&&old.selected.length<=10000))return false;
+    const ids=new Set(old.rows.map(r=>r.id));
+    return old.selected.every(id=>typeof id==='string'&&ids.has(id));
+  }
+  function importUndoSnapshot(old,parent){
+    if(!validUndoSnapshot(old)||old.scope!==undefined)return old;
+    // The released baseline records source scope on active-ledger snapshots.
+    // Bind only an exact same-source snapshot; never guess a raw/edit scope.
+    if(old.ledgerActive!==true||old.origin!==parent.origin||old.input!==parent.origin||
+       old.sourceRegion!==parent.region||old.sourceDate!==parent.date||
+       (old.originalChatText||old.origin)!==(parent.raw_original||parent.origin))return old;
+    return {...old,scope:{schema:'KTS_UNDO_SCOPE_V1',region:old.sourceRegion,date:old.sourceDate}};
+  }
   function snapshot(){
     clearedUndoDetached=false;
     undoStack.push({scope:{schema:'KTS_UNDO_SCOPE_V1',region:currentRegion(),date:currentDate()},
@@ -329,7 +347,9 @@
     el.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function restore(){
-    const old=undoStack[undoStack.length-1];if(!old){status('Chưa có thao tác để hoàn tác.','err');return;}
+    if(!undoStack.length){status('Chưa có thao tác để hoàn tác.','err');return;}
+    const old=undoStack[undoStack.length-1];
+    if(!validUndoSnapshot(old)){status('Lịch sử Undo không hợp lệ · giữ nguyên nguồn, kết quả và bản lưu.','err');return;}
     if(!validUndoScope(old)||old.scope.region!==currentRegion()||old.scope.date!==currentDate()){
       status(validUndoScope(old)?`Hoàn tác đang giữ dữ liệu ${old.scope.region.toUpperCase()} · ${old.scope.date}. Tắt tự chuyển, chọn đúng miền/ngày rồi Hoàn tác.`:'Không xác minh được miền/ngày của bản Hoàn tác; giữ nguyên dữ liệu.','err');
       return;
@@ -597,11 +617,8 @@
     selected.clear();ledgerActive=true;$('dvInput').value=origin;
     recoverLegacyLineage();
     undoStack.splice(0,undoStack.length);
-    if(Array.isArray(data.undo))for(const old of data.undo.slice(-30)){
-      if(old&&typeof old.input==='string'&&typeof old.origin==='string'&&
-         Array.isArray(old.rows)&&Array.isArray(old.groups)&&Array.isArray(old.selected))
-        undoStack.push(old);
-    }
+    if(Array.isArray(data.undo))for(const old of data.undo.slice(-30))
+      undoStack.push(importUndoSnapshot(old,data)); // Unqualified records remain present, held and unconsumed.
     render();
   }
   function swap(id,cb){
