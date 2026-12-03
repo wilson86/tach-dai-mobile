@@ -23,7 +23,7 @@
 </head>
 <body>
 <div class="shell">
-  <div class="head"><div class="title">KTS Tách Đài <span style="font-size:12px;color:#667085;font-weight:650">Unified 1.0.22</span></div><div class="badge">PC tắt vẫn chạy</div></div>
+  <div class="head"><div class="title">KTS Tách Đài <span style="font-size:12px;color:#667085;font-weight:650">Unified 1.0.23</span></div><div class="badge">PC tắt vẫn chạy</div></div>
   <div id="sharedSettings" class="card shared-settings">
     <div class="controls">
       <div><label class="small" for="sharedRegion">Miền dùng chung</label><select id="sharedRegion"><option value="mn">Miền Nam</option><option value="mt">Miền Trung</option><option value="mb">Miền Bắc</option></select></div>
@@ -80,8 +80,8 @@
     </div>
   </section>
 </div>
-<script src="./auto-region.js?ux=1.0.22&policy=fixed-gmt7"></script>
-<script src="./unified-core.js?ux=1.0.22"></script>
+<script src="./auto-region.js?ux=1.0.23&policy=fixed-gmt7"></script>
+<script src="./unified-core.js?ux=1.0.23"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -312,7 +312,7 @@ function checkAutoRegion(){
   const next=KTS_AUTO_REGION.target(settings,Date.now());
   const old=[];
   try{
-    if(!idleAutoFrames()){out.textContent='Đang hoãn: còn dữ liệu, Undo, thao tác chờ hoặc tab chưa xác minh được. Giữ nguyên miền/ngày.';return false}
+    if(!idleAutoFrames()){out.textContent='Đang hoãn: còn dữ liệu, Undo chưa xác minh, thao tác chờ hoặc tab chưa xác minh được. Giữ nguyên miền/ngày.';return false}
     for(const ids of [['sharedRegion','sharedDate','sharedToday'],['dvRegion','dvDate','dvToday']])
       for(const id of ids){const el=$(id);old.push({el,value:el.value,checked:el.checked,disabled:el.disabled})}
     for(const id of ['tachFrame','ngangFrame'])for(const key of ['region','date','today']){
@@ -377,9 +377,9 @@ async function prepareOfflineEngine(){
         }
       });
     })));
-    const cache=await caches.open('kts-tach-unified-v1.0.22-mb-dot-raw-guard-046935-source-cut-provenance-fixed-gmt7');
-    const expected=['./auto-region.js?ux=1.0.22&policy=fixed-gmt7','../','../index.html','../station_calendar.generated.js',
-      '../business_engine.generated.js','./index.html','./unified-core.js?ux=1.0.22'];
+    const cache=await caches.open('kts-tach-unified-v1.0.23-mb-dot-raw-guard-046935-source-cut-provenance-fixed-gmt7');
+    const expected=['./auto-region.js?ux=1.0.23&policy=fixed-gmt7','../','../index.html','../station_calendar.generated.js',
+      '../business_engine.generated.js','./index.html','./unified-core.js?ux=1.0.23'];
     for(const path of expected){
       const request=new URL(path,location.href).href;
       const response=await cache.match(request);

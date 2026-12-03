@@ -22,7 +22,7 @@ async function main(){
  proc=cp.spawn(chrome,['--headless=new','--disable-gpu','--disable-extensions','--disable-background-networking','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
  const portFile=path.join(profile,'DevToolsActivePort');
  for(let i=0;i<200&&!fs.existsSync(portFile);i++)await delay(50);
- const port=fs.readFileSync(portFile,'utf8').split('\n')[0];
+ let port;for(let i=0;i<100&&!port;i++){try{port=fs.readFileSync(portFile,'utf8').split('\n')[0]}catch(_){}if(!port)await delay(50)}
  const list=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  ws=new WebSocket(list.find(t=>t.type==='page').webSocketDebuggerUrl);
  await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});
@@ -78,6 +78,11 @@ async function main(){
  await check('old or unavailable Ngang holds all settings',`$('sharedRegion').value==='mn'`);
  await evaluate(`$('ngangFrame').contentWindow.getUnifiedAutoRegionState=window.__savedProbe;window.dispatchEvent(new Event('focus'))`);
  await check('foreground catches missed boundary',`$('sharedRegion').value==='mt'&&${synchronized}`);
+ // A stale child cannot opt into the new scoped-Undo contract.
+ await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__v2Probe=$('ngangFrame').contentWindow.getUnifiedAutoRegionState;$('ngangFrame').contentWindow.getUnifiedAutoRegionState=()=>({schema:'KTS_AUTO_REGION_IDLE_V1',idle:true,engine:EXPECTED_ENGINE});window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
+ await check('mixed cached V1 child holds V2 shell even if it claims idle',`$('sharedRegion').value==='mn'`);
+ await evaluate(`$('ngangFrame').contentWindow.getUnifiedAutoRegionState=__v2Probe;document.dispatchEvent(new Event('visibilitychange'))`);
+ await check('foreground visibility catches up when V2 capability returns',`$('sharedRegion').value==='mt'&&${synchronized}`);
  // Pending clipboard must hold even when DOM values are empty.
  for(const id of ['tachFrame','ngangFrame']){
   await evaluate(`window.__qaClock=Date.parse('2026-12-02T01:00:00Z');checkAutoRegion();window.__pendingFrame=$('${id}').contentWindow;Object.defineProperty(__pendingFrame.navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(r=>window.__finishClipboard=r)}});__pendingFrame.writeClipboardText('synthetic probe');window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
@@ -88,11 +93,26 @@ async function main(){
  await check('failed update rolls all settings back across midnight and disables auto',`!$('autoRegion').checked&&$('sharedRegion').value==='mt'&&$('sharedDate').value==='2026-12-02'&&${synchronized}`);
  await evaluate(`$('ngangFrame').contentWindow.updateUI=__oldUpdate;window.__qaClock=Date.parse('2026-12-02T09:30:00Z');$('autoRegion').checked=true;saveAutoSettings();checkAutoRegion()`);
  // Real parser + source/Cut state, read-only probes must not invalidate it.
- await evaluate(`const w=$('tachFrame').contentWindow;w.document.getElementById('input').value='2d 12 34 dx 4n';w.run();window.__before={input:w.document.getElementById('input').value,output:w.document.getElementById('output').value};window.__qaClock=Date.parse('2026-12-02T10:30:00Z');checkAutoRegion()`);
+ await evaluate(`var qaFrame=$('tachFrame').contentWindow;qaFrame.document.getElementById('input').value='2d 12 34 dx 4n';qaFrame.run();window.__before={input:qaFrame.document.getElementById('input').value,output:qaFrame.document.getElementById('output').value};window.__qaClock=Date.parse('2026-12-02T10:30:00Z');checkAutoRegion()`);
  await check('real parser results and active ledger remain byte-exact',`(()=>{const d=$('tachFrame').contentDocument;return !!__before.output&&d.getElementById('input').value===__before.input&&d.getElementById('output').value===__before.output&&$('sharedRegion').value==='mt'})()`);
- // Explicit clear leaves Undo history: still not an idle scope transition.
- await evaluate(`$('tachFrame').contentDocument.getElementById('clearBtn').click();checkAutoRegion()`);
- await check('Undo history still defers auto after explicit clear',`$('sharedRegion').value==='mt'&&!$('tachFrame').contentWindow.getUnifiedAutoRegionState().idle`);
+ // Explicit clear detaches ONLY validated scoped Undo, without deleting it.
+ for(const id of ['tachFrame','ngangFrame']){
+  await evaluate(`$('autoRegion').checked=false;$('sharedRegion').value='mt';$('sharedToday').checked=false;$('sharedDate').value='2026-12-02';syncSharedSettings();var qaFrame=$('${id}').contentWindow;qaFrame.document.getElementById('input').value='2d 12 34 dx 4n';qaFrame.run();window.__recovery={input:qaFrame.document.getElementById('input').value,output:qaFrame.document.getElementById('output').value};qaFrame.document.getElementById('clearBtn').click();$('sharedToday').checked=true;$('autoRegion').checked=true;window.__qaClock=Date.parse('2026-12-02T10:30:00Z');new Promise(r=>setTimeout(r,1200))`);
+  await check(id+' timer transitions after clear without F5; selectors stay locked',`$('sharedRegion').value==='mb'&&${synchronized}&&$('sharedRegion').disabled&&$('${id}').contentWindow.getUnifiedAutoRegionState().idle`);
+  await evaluate(`$('${id}').contentDocument.getElementById('undoBtn').click()`);
+  await check(id+' cross-scope Undo rejected without consuming snapshot',`!$('${id}').contentDocument.getElementById('input').value&&$('${id}').contentDocument.getElementById('status').textContent.includes('2026-12-02')&&$('sharedRegion').value==='mb'`);
+  await evaluate(`$('autoRegion').checked=false;$('autoRegion').dispatchEvent(new Event('change'));$('sharedRegion').value='mt';$('sharedToday').checked=false;$('sharedDate').value='2026-12-02';syncSharedSettings();$('${id}').contentDocument.getElementById('undoBtn').click()`);
+  await check(id+' original-scope Undo recovers byte-exact input/results',`$('${id}').contentDocument.getElementById('input').value===__recovery.input&&$('${id}').contentDocument.getElementById('output').value===__recovery.output&&!!__recovery.output`);
+  await evaluate(`$('autoRegion').checked=true;$('sharedToday').checked=true;checkAutoRegion()`);
+  await check(id+' recovered active state still blocks auto',`$('sharedRegion').value==='mt'&&!$('${id}').contentWindow.getUnifiedAutoRegionState().idle`);
+  await evaluate(`$('${id}').contentDocument.getElementById('clearBtn').click();window.__qaClock=Date.parse('2026-12-02T17:00:00Z');window.dispatchEvent(new Event('pageshow'))`);
+  await check(id+' midnight after clear synchronizes date across three modes',`$('sharedRegion').value==='mn'&&$('sharedDate').value==='2026-12-03'&&${synchronized}`);
+  await evaluate(`$('${id}').contentDocument.getElementById('undoBtn').click()`);
+  await check(id+' old-date Undo held across midnight',`!$('${id}').contentDocument.getElementById('input').value&&$('${id}').contentDocument.getElementById('status').textContent.includes('2026-12-02')`);
+  await evaluate(`var qaFrame=$('${id}').contentWindow;qaFrame.eval('undoStack.push({input:"UNKNOWN"})');window.__qaClock=Date.parse('2026-12-03T09:30:00Z');checkAutoRegion()`);
+  await check(id+' unknown Undo scope fails closed',`$('sharedRegion').value==='mn'&&!$('${id}').contentWindow.getUnifiedAutoRegionState().idle`);
+  await evaluate(`$('${id}').contentWindow.eval('undoStack.pop()');checkAutoRegion()`);
+ }
  // Reload in isolated profile also checks persisted opt-in and hour choices.
  await call('Page.reload');await wait(ready);
  await check('checkbox and hard lock persist after reload',`$('autoRegion').checked&&$('sharedRegion').disabled&&!document.querySelector('input[type=time]')`);
@@ -118,8 +138,18 @@ async function main(){
  await evaluate(`window.__qaClock=Date.parse('2026-12-02T17:00:00Z');checkAutoRegion()`);
  await check('auto launch and midnight preserve restored Da Vong ledger and original scope',`$('dvDate').value==='2026-12-02'&&$('dvRegion').value==='mn'&&!!$('dvOutput').value&&localStorage.getItem('KTS_DAVONG_WORKING_ROWS_V1')===${JSON.stringify(savedDv)}&&!checkAutoRegion()`);
  await check('busy restored session still shows shared schedule and hides duplicate child settings',`!$('sharedSchedule').textContent.includes('Đang nạp')&&$('tachFrame').contentDocument.getElementById('region').parentElement.style.display==='none'`);
+
+ for(const [mode,baseUrl] of [['mobile','/tach-dai-mobile/'],['ngang','/tach-dai-ngang/']]){
+  await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+baseUrl});
+  await wait(`typeof getUnifiedAutoRegionState==='function'`);
+  await check(mode+' standalone fixed GMT+7 date ignores host timezone',`localDateISO(new Date('2026-12-02T17:00:00Z'))==='2026-12-03'&&localDateISO(new Date('2026-12-02T16:59:59Z'))==='2026-12-02'`);
+  await evaluate(`regionEl.value='mn';todayEl.checked=false;dateEl.value='2026-12-02';updateUI();inputEl.value='2d 89 98 b5n dx2,5n';run();Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{}}});document.querySelector('#resultGroups .result-group-row input[type=checkbox]').click();cutSelectedOutput()`);
+  await check(mode+' real partial Cut retains authoritative ledger',`!!workingLedger&&!!outputEl.value&&inputEl.value.startsWith('[[KTS_EXACT_OUTPUT_LEDGER_V1]]')`);
+  await evaluate(`window.__partial={input:inputEl.value,output:outputEl.value,ledger:localStorage.getItem((location.pathname.includes('tach-dai-ngang')?'tachDaiNgangExactOutputLedgerV1':'tachDaiMobileExactOutputLedgerV1'))};$('clearBtn').click();$('undoBtn').click()`);
+  await check(mode+' clear Undo recovers exact partial ledger and remaining rows',`inputEl.value===__partial.input&&outputEl.value===__partial.output&&localStorage.getItem((location.pathname.includes('tach-dai-ngang')?'tachDaiNgangExactOutputLedgerV1':'tachDaiMobileExactOutputLedgerV1'))===__partial.ledger`);
+ }
  const screenshot=process.env.QA_SCREENSHOT;
- if(screenshot){await evaluate('scrollTo(0,0)');const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(screenshot,Buffer.from(shot.data,'base64'))}
+ if(screenshot){await call('Page.navigate',{url});await wait(ready);await evaluate('scrollTo(0,0)');const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(screenshot,Buffer.from(shot.data,'base64'))}
  console.log(JSON.stringify({pass:reports.length,fail:0,hostTimezone:'America/Los_Angeles',profile,report:reports}));
  await call('Browser.close').catch(()=>{});
 }

@@ -3,7 +3,7 @@
   else root.KTS_AUTO_REGION=factory();
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const SCHEMA='KTS_AUTO_REGION_IDLE_V1';
+  const SCHEMA='KTS_AUTO_REGION_IDLE_V2';
   // Vietnam has a fixed UTC+7 offset. No network or host timezone/Intl dependency.
   function clock(now=Date.now()){
     const d=new Date(Number(now)+7*3600000);

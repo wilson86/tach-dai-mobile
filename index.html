@@ -91,7 +91,7 @@
     <button id="updateNowBtn" style="height:38px;margin-left:8px;background:#0b57d0;color:#fff;border:0;border-radius:9px;padding:0 12px;font-weight:700">Cập nhật ngay</button>
   </div>
 
-  <div class="title">Tách Đài 3 Miền <span style="font-size:12px;color:#667085;font-weight:600">v2.0.33</span></div>
+  <div class="title">Tách Đài 3 Miền <span style="font-size:12px;color:#667085;font-weight:600">v2.0.34</span></div>
 
   <div class="card">
     <div class="controls">
@@ -196,6 +196,7 @@ const inputEl=$("input"), outputEl=$("output"), runBtn=$("runBtn"), statusEl=$("
 const resultCard=$("resultCard");
 
 let undoStack=[];
+let clearedUndoDetached=false;
 let outputRecords=[]; // [{id,sourceLine,text,alive}]
 let lastOutputSelection={start:0,end:0};
 // A partial derived result is not always a valid customer message. Keep an
@@ -257,9 +258,7 @@ let lastSourceLines=[];
 let inputSyncTimer=null;
 
 function localDateISO(d=new Date()){
-  try{if(window.parent!==window&&window.parent.KTS_AUTO_REGION)return window.parent.KTS_AUTO_REGION.clock(d.getTime()).date}catch(_){}
-  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
-  return `${y}-${m}-${day}`;
+  return new Date(d.getTime()+7*3600000).toISOString().slice(0,10);
 }
 function parseLocalDate(v){
   return new Date(`${v}T12:00:00`);
@@ -1051,8 +1050,14 @@ function validateBatch(text,region,stations){
   });
   return errors;
 }
+function validUndoScope(s){
+  return s?.scope?.schema==='KTS_UNDO_SCOPE_V1'&&
+    ['mn','mt','mb'].includes(s.scope.region)&&/^\d{4}-\d{2}-\d{2}$/.test(s.scope.date);
+}
 function snapshot(){
+  clearedUndoDetached=false;
   undoStack.push({
+    scope:{schema:'KTS_UNDO_SCOPE_V1',region:regionEl.value,date:dateEl.value},
     input:inputEl.value,
     output:outputEl.value,
     status:statusEl.textContent,
@@ -1787,13 +1792,21 @@ $("copyBtn").addEventListener("click",copyOutput);
 $("clearBtn").addEventListener("click",()=>{
   if(inputEl.value||outputEl.value)snapshot();
   inputEl.value="";outputEl.value="";resetOutputRecords();
+  clearedUndoDetached=undoStack.every(validUndoScope);
   persistExactOutputLedger(); // Clear stale local ledger on explicit Xóa; Undo can restore snapshot.
   announceWorkingSource();
   setStatus("");
   inputEl.focus();
 });
 $("undoBtn").addEventListener("click",()=>{
-  const s=undoStack.pop(); if(!s)return;
+  const s=undoStack[undoStack.length-1]; if(!s)return;
+  // Never restore historical results into a different region/calendar scope.
+  // Keep the snapshot intact so the operator can return to its original scope.
+  if(!validUndoScope(s)||s.scope.region!==regionEl.value||s.scope.date!==dateEl.value){
+    setStatus(validUndoScope(s)?`Hoàn tác đang giữ dữ liệu ${s.scope.region.toUpperCase()} · ${s.scope.date}. Tắt tự chuyển, chọn đúng miền/ngày rồi Hoàn tác.`:'Không xác minh được miền/ngày của bản Hoàn tác; giữ nguyên dữ liệu.','err');
+    return;
+  }
+  undoStack.pop();clearedUndoDetached=false;
   inputEl.value=s.input;
   outputEl.value=s.output;
   outputRecords=(s.outputRecords||[]).map(r=>({...r}));
@@ -1822,7 +1835,7 @@ inputEl.addEventListener("beforeinput",(ev)=>{
     snapshot();
   }
 });
-inputEl.addEventListener("input",syncAfterAnyInputEdit);
+inputEl.addEventListener("input",()=>{clearedUndoDetached=false;syncAfterAnyInputEdit()});
 
 
 let unifiedClipboardPending=0;
@@ -1832,9 +1845,9 @@ writeClipboardText=async function(text){
   try{return await unifiedOriginalClipboard(text)}finally{unifiedClipboardPending--}
 };
 if(typeof window!=='undefined')window.getUnifiedAutoRegionState=function(){
-  return {schema:'KTS_AUTO_REGION_IDLE_V1',engine:engineSha(),
+  return {schema:'KTS_AUTO_REGION_IDLE_V2',engine:engineSha(),
     idle:!inputEl.value&&!outputEl.value&&!outputRecords.length&&!workingLedger&&
-      !undoStack.length&&!inputSyncTimer&&!unifiedClipboardPending};
+      (!undoStack.length||(clearedUndoDetached&&undoStack.every(validUndoScope)))&&!inputSyncTimer&&!unifiedClipboardPending};
 };
 
 loadSettings();
@@ -1845,7 +1858,7 @@ if(parseExactOutputLedger(inputEl.value))run();
 // =========================
 // PWA / AUTO UPDATE
 // =========================
-const APP_VERSION = "2.0.33";
+const APP_VERSION = "2.0.34";
 let swRegistration = null;
 
 async function checkForAppUpdate() {
