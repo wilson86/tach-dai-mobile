@@ -1,0 +1,38 @@
+{
+  "pass": 8,
+  "fail": 0,
+  "report": [
+    {
+      "name": "old release warmed with all three real caches",
+      "pass": true
+    },
+    {
+      "name": "updated shell and both children expose V2 capability",
+      "pass": true
+    },
+    {
+      "name": "upgrade preserves localStorage and sessionStorage",
+      "pass": true
+    },
+    {
+      "name": "offline upgrade versions coherent across all four surfaces",
+      "pass": true
+    },
+    {
+      "name": "offline upgraded timer controller synchronizes fixed GMT+7",
+      "pass": true
+    },
+    {
+      "name": "fixture rollback restores original paired capabilities",
+      "pass": true
+    },
+    {
+      "name": "fixture rollback retains both storage sentinels",
+      "pass": true
+    },
+    {
+      "name": "fixture rollback serves original versions offline",
+      "pass": true
+    }
+  ]
+}

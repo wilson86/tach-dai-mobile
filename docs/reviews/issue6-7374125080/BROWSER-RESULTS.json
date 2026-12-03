@@ -1,0 +1,243 @@
+{
+  "pass": 59,
+  "fail": 0,
+  "hostTimezone": "America/Los_Angeles",
+  "report": [
+    {
+      "name": "initial off, manual unlocked, no time configuration UI",
+      "pass": true
+    },
+    {
+      "name": "three real tabs synchronized at first boundary",
+      "pass": true
+    },
+    {
+      "name": "installed timer applies a boundary without manual check call",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T09:29:59Z",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T09:30:00Z",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T10:29:59Z",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T10:30:00Z",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T16:59:59Z",
+      "pass": true
+    },
+    {
+      "name": "boundary 2026-12-02T17:00:00Z",
+      "pass": true
+    },
+    {
+      "name": "checked hard-locks all three region selectors",
+      "pass": true
+    },
+    {
+      "name": "locked region change event cannot override auto or turn checkbox off",
+      "pass": true
+    },
+    {
+      "name": "unchecked unlocks manual selectors and persists",
+      "pass": true
+    },
+    {
+      "name": "unchecked state survives reload with all region selectors unlocked",
+      "pass": true
+    },
+    {
+      "name": "historical date never advances",
+      "pass": true
+    },
+    {
+      "name": "tachFrame input preserved while due",
+      "pass": true
+    },
+    {
+      "name": "tachFrame output preserved while due",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame input preserved while due",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame output preserved while due",
+      "pass": true
+    },
+    {
+      "name": "davong input preserved while due",
+      "pass": true
+    },
+    {
+      "name": "davong output preserved while due",
+      "pass": true
+    },
+    {
+      "name": "uncertain persisted ledger tachDaiMobileExactOutputLedgerV1",
+      "pass": true
+    },
+    {
+      "name": "uncertain persisted ledger tachDaiNgangExactOutputLedgerV1",
+      "pass": true
+    },
+    {
+      "name": "uncertain persisted ledger KTS_DAVONG_WORKING_ROWS_V1",
+      "pass": true
+    },
+    {
+      "name": "old or unavailable Ngang holds all settings",
+      "pass": true
+    },
+    {
+      "name": "foreground catches missed boundary",
+      "pass": true
+    },
+    {
+      "name": "mixed cached V1 child holds V2 shell even if it claims idle",
+      "pass": true
+    },
+    {
+      "name": "foreground visibility catches up when V2 capability returns",
+      "pass": true
+    },
+    {
+      "name": "tachFrame in-flight clipboard defers transition",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame in-flight clipboard defers transition",
+      "pass": true
+    },
+    {
+      "name": "failed update rolls all settings back across midnight and disables auto",
+      "pass": true
+    },
+    {
+      "name": "real parser results and active ledger remain byte-exact",
+      "pass": true
+    },
+    {
+      "name": "tachFrame timer transitions after clear without F5; selectors stay locked",
+      "pass": true
+    },
+    {
+      "name": "tachFrame cross-scope Undo rejected without consuming snapshot",
+      "pass": true
+    },
+    {
+      "name": "tachFrame original-scope Undo recovers byte-exact input/results",
+      "pass": true
+    },
+    {
+      "name": "tachFrame recovered active state still blocks auto",
+      "pass": true
+    },
+    {
+      "name": "tachFrame midnight after clear synchronizes date across three modes",
+      "pass": true
+    },
+    {
+      "name": "tachFrame old-date Undo held across midnight",
+      "pass": true
+    },
+    {
+      "name": "tachFrame unknown Undo scope fails closed",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame timer transitions after clear without F5; selectors stay locked",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame cross-scope Undo rejected without consuming snapshot",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame original-scope Undo recovers byte-exact input/results",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame recovered active state still blocks auto",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame midnight after clear synchronizes date across three modes",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame old-date Undo held across midnight",
+      "pass": true
+    },
+    {
+      "name": "ngangFrame unknown Undo scope fails closed",
+      "pass": true
+    },
+    {
+      "name": "checkbox and hard lock persist after reload",
+      "pass": true
+    },
+    {
+      "name": "all three cache namespaces coexist after workers activate",
+      "pass": true
+    },
+    {
+      "name": "actual offline reload includes both iframe engines and auto script",
+      "pass": true
+    },
+    {
+      "name": "offline GMT+7 midnight with host timezone Los Angeles",
+      "pass": true
+    },
+    {
+      "name": "mobile width exposes checkbox without time configuration",
+      "pass": true
+    },
+    {
+      "name": "Da Vong real ledger created for reload proof",
+      "pass": true
+    },
+    {
+      "name": "auto launch and midnight preserve restored Da Vong ledger and original scope",
+      "pass": true
+    },
+    {
+      "name": "busy restored session still shows shared schedule and hides duplicate child settings",
+      "pass": true
+    },
+    {
+      "name": "mobile standalone fixed GMT+7 date ignores host timezone",
+      "pass": true
+    },
+    {
+      "name": "mobile real partial Cut retains authoritative ledger",
+      "pass": true
+    },
+    {
+      "name": "mobile clear Undo recovers exact partial ledger and remaining rows",
+      "pass": true
+    },
+    {
+      "name": "ngang standalone fixed GMT+7 date ignores host timezone",
+      "pass": true
+    },
+    {
+      "name": "ngang real partial Cut retains authoritative ledger",
+      "pass": true
+    },
+    {
+      "name": "ngang clear Undo recovers exact partial ledger and remaining rows",
+      "pass": true
+    }
+  ]
+}

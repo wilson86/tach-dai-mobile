@@ -1,0 +1,65 @@
+{
+  "mobile-p0": {
+    "head": "b00ba59bb7a78f4dfcfd313fd3ff7e425c32f524",
+    "base": "14a41425d49512cd3a7c2fb6466332ca05f16315",
+    "clean": true,
+    "all_recorded_working_file_hashes_match": true,
+    "generated": {
+      "business_engine.generated.js": {
+        "git_blob_sha256": "5de15081e7e311f09fc44ae388fad47b6315345c92a03d387caad6f3864786a2",
+        "working_copy_sha256": "e593b87a9ba9259718ba19063de6f6732bbe3ead646990e6a9999bd653f47f7c",
+        "unchanged_from_base": true,
+        "identity_basis": "Exact Git blob bytes; Windows checkout may use CRLF"
+      },
+      "station_calendar.generated.js": {
+        "git_blob_sha256": "0a4440187032ee97b9c6fcf7bbfecab3e3d767ec39e5cdd480cb3ef6982b96e0",
+        "working_copy_sha256": "a15a27aba42f6934c27fb22d02813b7cd36df2c6e3df7fe34a65538c58d4d914",
+        "unchanged_from_base": true,
+        "identity_basis": "Exact Git blob bytes; Windows checkout may use CRLF"
+      }
+    }
+  },
+  "ngang-p0": {
+    "head": "6dfca7e6d6adcb8d0c7582a9d80fb8198591222a",
+    "base": "ed26dd46b320f3bff958bdaaa0f4ba602f6ce6d5",
+    "clean": true,
+    "all_recorded_working_file_hashes_match": true,
+    "generated": {
+      "business_engine.generated.js": {
+        "git_blob_sha256": "5de15081e7e311f09fc44ae388fad47b6315345c92a03d387caad6f3864786a2",
+        "working_copy_sha256": "e593b87a9ba9259718ba19063de6f6732bbe3ead646990e6a9999bd653f47f7c",
+        "unchanged_from_base": true,
+        "identity_basis": "Exact Git blob bytes; Windows checkout may use CRLF"
+      },
+      "station_calendar.generated.js": {
+        "git_blob_sha256": "0a4440187032ee97b9c6fcf7bbfecab3e3d767ec39e5cdd480cb3ef6982b96e0",
+        "working_copy_sha256": "a15a27aba42f6934c27fb22d02813b7cd36df2c6e3df7fe34a65538c58d4d914",
+        "unchanged_from_base": true,
+        "identity_basis": "Exact Git blob bytes; Windows checkout may use CRLF"
+      }
+    }
+  },
+  "archives": {
+    "issue6-candidate-mobile-b00ba59b.zip": {
+      "sha256": "90a058aaa861fce0f8b155d6fcb640a63bc5b0c5086504656f42637c4d9063ea",
+      "bytes": 342634,
+      "crc_check": "PASS"
+    },
+    "issue6-candidate-ngang-6dfca7e.zip": {
+      "sha256": "dc0cbe26b92cd06c134ea51d11abba7cd3f9adb6a51484b6f208d9cdb724ea6d",
+      "bytes": 95524,
+      "crc_check": "PASS"
+    },
+    "issue6-rollback-mobile-14a4142.zip": {
+      "sha256": "32de46b43bc745f373bff2fadd1959d55d81bd98b8e6f4264d4302a5fd8d65be",
+      "bytes": 336559,
+      "crc_check": "PASS"
+    },
+    "issue6-rollback-ngang-ed26dd4.zip": {
+      "sha256": "ce2cfcace20b0de782f1b66f948e376a529f4d14ebf4f67c33881a02b7c627ba",
+      "bytes": 94600,
+      "crc_check": "PASS"
+    }
+  },
+  "method": "Read-only SHA/file-hash/ZIP integrity review. No test suite executed."
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "repo": "mobile-p0",
+    "suite": "regression-tests.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-regression-tests.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "duplicate-selector-tests.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-duplicate-selector-tests.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "grouped-checkbox-results.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-grouped-checkbox-results.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "ledger-app-identity-isolation.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-ledger-app-identity-isolation.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "ledger-readable-working-ui.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-ledger-readable-working-ui.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "mb-leading-dot-chat-envelope.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-mb-leading-dot-chat-envelope.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "realtime-arbitrary-row-cut.contract.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-realtime-arbitrary-row-cut.contract.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "semantic-number-group-checkbox.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-semantic-number-group-checkbox.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "source-copy-cut-actions.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-source-copy-cut-actions.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "source-output-cut-conservation.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-source-output-cut-conservation.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "source-pane-after-result-cut.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-source-pane-after-result-cut.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "release-review-asset-consistency.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-release-review-asset-consistency.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "auto-region.test.cjs",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-auto-region.test.cjs.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "davong-checkbox-ui-parity.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-davong-checkbox-ui-parity.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "davong-source-line-cut-provenance.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-davong-source-line-cut-provenance.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "mb-leading-dot-davong-parity.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-mb-leading-dot-davong-parity.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-child-select-all-dedup.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-child-select-all-dedup.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-ledger-mode-local-cross-frame.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-ledger-mode-local-cross-frame.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-offline-engine-cache.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-offline-engine-cache.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-separator-regression.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-separator-regression.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-static-tests.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-static-tests.js.log"
+  },
+  {
+    "repo": "mobile-p0",
+    "suite": "unified-versioned-ux-cache.js",
+    "exit": 0,
+    "log": "outputs\\issue6-mobile-p0-unified-versioned-ux-cache.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "regression-tests.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-regression-tests.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "duplicate-selector-tests.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-duplicate-selector-tests.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "grouped-checkbox-results.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-grouped-checkbox-results.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "ledger-app-identity-isolation.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-ledger-app-identity-isolation.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "ledger-readable-working-ui.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-ledger-readable-working-ui.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "mb-leading-dot-chat-envelope.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-mb-leading-dot-chat-envelope.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "realtime-arbitrary-row-cut.contract.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-realtime-arbitrary-row-cut.contract.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "semantic-number-group-checkbox.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-semantic-number-group-checkbox.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "source-copy-cut-actions.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-source-copy-cut-actions.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "source-output-cut-conservation.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-source-output-cut-conservation.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "source-pane-after-result-cut.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-source-pane-after-result-cut.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "release-review-asset-consistency.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-release-review-asset-consistency.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "ngang-money-boundary-matrix.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-ngang-money-boundary-matrix.js.log"
+  },
+  {
+    "repo": "ngang-p0",
+    "suite": "dx-number-pair-operator-oracle.js",
+    "exit": 0,
+    "log": "outputs\\issue6-ngang-p0-dx-number-pair-operator-oracle.js.log"
+  }
+]

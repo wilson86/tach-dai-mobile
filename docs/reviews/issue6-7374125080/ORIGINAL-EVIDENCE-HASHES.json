@@ -1,0 +1,26 @@
+{
+  "ISSUE6-7374125080-CHECKPOINT.txt": {
+    "sha256": "aed3aa60acdd906f0d9fd4b3a9c0652b645c9695255e5b99e274662c61893a39",
+    "bytes": 3151
+  },
+  "ISSUE6-7374125080-QUALIFICATION.json": {
+    "sha256": "c73c61fb734f9f3ad84f11be89e85f89c1f2bfad3584fbe175559aee2d089333",
+    "bytes": 38224
+  },
+  "ISSUE6-MANIFEST.json": {
+    "sha256": "8bb1b8e64e99040ab071440f0e6728f16a0df50a6f5e4ddaa6cc8eeb93fceeae",
+    "bytes": 9409
+  },
+  "issue6-browser-final.log": {
+    "sha256": "708c8aa0986f43e1c1e985dce89ff82db46c7126816aa1c2969174c1171e6ddd",
+    "bytes": 8006
+  },
+  "issue6-cache-upgrade-final.log": {
+    "sha256": "d285e211c934f776823667934100cf178b581294ee79412e87cb4f2ec2f77c04",
+    "bytes": 1104
+  },
+  "issue6-local-qa.json": {
+    "sha256": "ec5be1e989d8de6c902ac8694b3c71d2285efda8dc2c2065902ca4f66ff2ebf0",
+    "bytes": 6325
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "checkpoint": "https://github.com/wilson86/KTS/issues/6#issuecomment-7374125080",
+  "date_ict": "2026-12-03",
+  "scope": "Defensive UI date/region and scoped Undo only; isolated Windows C: candidates",
+  "archives": {
+    "issue6-candidate-mobile-b00ba59b.zip": {
+      "sha256": "90a058aaa861fce0f8b155d6fcb640a63bc5b0c5086504656f42637c4d9063ea",
+      "bytes": 342634,
+      "crc_check": "PASS"
+    },
+    "issue6-candidate-ngang-6dfca7e.zip": {
+      "sha256": "dc0cbe26b92cd06c134ea51d11abba7cd3f9adb6a51484b6f208d9cdb724ea6d",
+      "bytes": 95524,
+      "crc_check": "PASS"
+    },
+    "issue6-rollback-mobile-14a4142.zip": {
+      "sha256": "32de46b43bc745f373bff2fadd1959d55d81bd98b8e6f4264d4302a5fd8d65be",
+      "bytes": 336559,
+      "crc_check": "PASS"
+    },
+    "issue6-rollback-ngang-ed26dd4.zip": {
+      "sha256": "ce2cfcace20b0de782f1b66f948e376a529f4d14ebf4f67c33881a02b7c627ba",
+      "bytes": 94600,
+      "crc_check": "PASS"
+    }
+  },
+  "ROUTER_RELEASE_REF": "release/kts-desktop-live-layout-20261004-final@fc730fdd84b5ab0f06829d74ec12be9823dd9f13",
+  "INPUT_CASES": "Offline synthetic boundary, Undo, Cut, cache/rollback and existing regression fixtures; no customer source",
+  "APPROVED_NEGATIVE_PASS": "Existing scoped frontend regressions PASS; not a new full Router corpus qualification",
+  "APPROVED_POSITIVE_PASS": "Existing frontend regressions and real browser fixtures PASS",
+  "UNREVIEWED_CASES": 0,
+  "MONEY_STATUS": "Ngang synthetic matrix 792/792 PASS; business bytes unchanged; independent money oracle NOT_RUN",
+  "SOURCE_LINE_PROVENANCE": "Existing offline source/Cut/DaVong suites PASS; no source mapping code changed",
+  "ROUTER_PARITY": "UNMODIFIED_BY_DESIGN; runtime NOT_RUN",
+  "DESKTOP_PARITY": "UNMODIFIED_BY_DESIGN; runtime NOT_RUN",
+  "MOBILE_PARITY": "PASS local suites and actual Chromium",
+  "NGANG_PARITY": "PASS local suites and actual Chromium",
+  "UNIFIED_DAVONG_PARITY": "PASS actual Chromium and local suites",
+  "BACKEND_PARITY": "UNMODIFIED_BY_DESIGN; runtime NOT_RUN",
+  "GENERATED_PARITY": "PASS byte identity with exact bases",
+  "CACHE_STATUS": "PASS warm old-to-new upgrade, offline and paired rollback in isolated browser",
+  "CHECKPOINT_STATUS": "Local candidate clean and pinned; no external writer branch changed",
+  "TESTS_PASS": {
+    "local_suites": 36,
+    "chromium_assertions": 59,
+    "cache_rollback_assertions": 8
+  },
+  "TESTS_FAIL": 0,
+  "TESTS_SKIP": 0,
+  "PRIOR_FAILURES": "RED baseline after Clear reproduced; EBUSY and harness variable/selector errors preserved. Legacy ledger harness baseline failures updated to current source UI. Earlier failures are not PASS.",
+  "CI": "NOT_RUN",
+  "ANDROID_PHYSICAL": "NOT_RUN",
+  "OPERATOR_DEVICE_ROOT_CAUSE": "NOT_VERIFIED; deterministic reported path reproduced",
+  "UNDO_DURABILITY": "In-memory as before; cross-scope rejection retains snapshot until matching region/date; reload closes in-memory history",
+  "COST_USD": 0,
+  "PRODUCTION_MUTATION": false,
+  "PUSH": false,
+  "MERGE": false,
+  "DEPLOY": false,
+  "RELEASE_READINESS": "READY_FOR_HUMAN_RELEASE_REVIEW; release HOLD pending separate approval and post-release physical Android acceptance",
+  "NEXT_SAFE_ACTION": "Review paired local candidates and rollback; reverify exact heads before any separately authorized publication. No automated release.",
+  "NOTICE": "HISTORICAL qualification summary only. Superseded by INDEPENDENT-REVIEW.md: full cross-surface acceptance NO_GO; original 36/59/8 outcomes retained, not rerun.",
+  "repositories": {
+    "mobile-p0": {
+      "head": "b00ba59bb7a78f4dfcfd313fd3ff7e425c32f524",
+      "base": "14a41425d49512cd3a7c2fb6466332ca05f16315",
+      "branch": "review/issue6-gmt7-scoped-undo-20261203"
+    },
+    "ngang-p0": {
+      "head": "6dfca7e6d6adcb8d0c7582a9d80fb8198591222a",
+      "base": "ed26dd46b320f3bff958bdaaa0f4ba602f6ce6d5",
+      "branch": "review/issue6-gmt7-scoped-undo-20261203"
+    }
+  }
+}
