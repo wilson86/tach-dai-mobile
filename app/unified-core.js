@@ -588,9 +588,9 @@
     let data;try{data=JSON.parse(localStorage.getItem(STORAGE)||'null')}catch(_){return;}
     if(!validateLedger(data))return;
     const value=$('dvInput').value;
-    let shared='';try{shared=sessionStorage.getItem('KTS_UNIFIED_SHARED_INPUT_V1')||''}catch(_){}
     if(value&&value!==data.origin)return;
-    if(shared&&shared!==data.origin)return;
+    // A sibling's new shared raw message does not replace this mode's
+    // validated, scope-bound partial ledger. Explicit own input still wins.
     origin=data.origin;sourceRegion=data.region;sourceDate=data.date;
     originalChatText=data.raw_original||'';
     rows=data.rows.map(r=>({...r}));groups=data.groups.map(g=>({...g,rowIds:g.rowIds.slice()}));
