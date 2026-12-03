@@ -1847,7 +1847,7 @@ writeClipboardText=async function(text){
 if(typeof window!=='undefined')window.getUnifiedAutoRegionState=function(){
   return {schema:'KTS_AUTO_REGION_IDLE_V2',engine:engineSha(),
     sharedRawClearSafe:!outputEl.value&&!outputRecords.length&&!workingLedger&&
-      !undoStack.length&&!inputSyncTimer&&!unifiedClipboardPending,
+      (!undoStack.length||(clearedUndoDetached&&undoStack.every(validUndoScope)))&&!inputSyncTimer&&!unifiedClipboardPending,
     idle:!inputEl.value&&!outputEl.value&&!outputRecords.length&&!workingLedger&&
       (!undoStack.length||(clearedUndoDetached&&undoStack.every(validUndoScope)))&&!inputSyncTimer&&!unifiedClipboardPending};
 };
