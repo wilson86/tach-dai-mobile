@@ -14,11 +14,11 @@ const version=JSON.parse(fs.readFileSync(path.join(root,"app/version.json"),"utf
 const core=fs.readFileSync(path.join(root,"app/unified-core.js"),"utf8");
 const engine=fs.readFileSync(path.join(root,"business_engine.generated.js"),"utf8");
 const SHA="046935677f9d88468b71246410444c27435c72e1415aeb359c799452584c36eb";
-assert.equal(version.version,"1.0.22");
+assert.equal(version.version,"1.0.25");
 assert.equal(version.business_engine_sha256,SHA);
 assert.ok(engine.includes(SHA));
-assert.match(core,/const UX_VERSION='1\.0\.22'/u);
-assert.match(html,/unified-core\.js\?ux=1\.0\.22/u);
+assert.match(core,/const UX_VERSION='1\.0\.25'/u);
+assert.match(html,/unified-core\.js\?ux=1\.0\.25/u);
 assert.match(html,/navigator\.serviceWorker\.register\('\.\.\/sw\.js',\{scope:'\.\.\/'\}\)/u);
 assert.match(html,/navigator\.serviceWorker\.register\('\.\/sw\.js',\{scope:'\.\/'\}\)/u);
 assert.match(html,/rootRegistration\.active/u);
@@ -55,7 +55,7 @@ function mockWorker(js,scopeUrl){
  await task;
  for(const rel of ["../","../index.html","../sw.js",
    "../station_calendar.generated.js","../business_engine.generated.js",
-   "./index.html","./unified-core.js?ux=1.0.22"]){
+   "./index.html","./unified-core.js?ux=1.0.25"]){
    assert.ok(app.entries.has(new URL(rel,base+"app/").href),"missing app precache "+rel);
  }
  const root=mockWorker(rootSW,base);
@@ -75,5 +75,5 @@ function mockWorker(js,scopeUrl){
  }
  console.log("UNIFIED OFFLINE ENGINE SW BOOTSTRAP: PASS");
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
-assert.ok(html.includes('auto-region.js?ux=1.0.22&policy=fixed-gmt7'));
+assert.ok(html.includes('auto-region.js?ux=1.0.25&policy=fixed-gmt7'));
 assert.ok(appSW.includes('source-cut-provenance-fixed-gmt7'));

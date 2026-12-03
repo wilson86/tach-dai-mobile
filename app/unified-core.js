@@ -175,7 +175,7 @@
 ;(function installUnifiedMobileUx(){
   'use strict';
   if(typeof document==='undefined') return;
-  const UX_VERSION='1.0.22';
+  const UX_VERSION='1.0.25';
 
   function selectAllText(el){
     if(!el) return;
@@ -257,6 +257,7 @@
   let sourceRegion='',sourceDate='',skipRebuild=false,originalChatText='',normalizingChat=false;
   let pendingSourceBlocks=null,pendingSourceText='';
   const selected=new Set(),undoStack=[],selectionBindings=[];
+  let clearedUndoDetached=false;
   const live=()=>rows.filter(r=>r.alive);
   const picked=()=>live().filter(r=>selected.has(r.id));
   const byId=id=>rows.find(r=>r.id===id);
@@ -309,8 +310,15 @@
       else localStorage.removeItem(STORAGE);
     }catch(_){}
   }
+  function validUndoScope(old){
+    return old?.scope?.schema==='KTS_UNDO_SCOPE_V1'&&
+      ['mn','mt','mb'].includes(old.scope.region)&&/^\d{4}-\d{2}-\d{2}$/.test(old.scope.date)&&
+      (!old.ledgerActive||(old.sourceRegion===old.scope.region&&old.sourceDate===old.scope.date));
+  }
   function snapshot(){
-    undoStack.push({origin,input:safeText($('dvInput')?.value),output:safeText($('dvOutput')?.value),
+    clearedUndoDetached=false;
+    undoStack.push({scope:{schema:'KTS_UNDO_SCOPE_V1',region:currentRegion(),date:currentDate()},
+      origin,input:safeText($('dvInput')?.value),output:safeText($('dvOutput')?.value),
       rows:rows.map(r=>({...r})),groups:groups.map(g=>({...g,rowIds:g.rowIds.slice()})),
       selected:[...selected],ledgerActive,sourceRegion,sourceDate,originalChatText});
     if(undoStack.length>30)undoStack.shift();
@@ -321,7 +329,12 @@
     el.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function restore(){
-    const old=undoStack.pop();if(!old){status('Chưa có thao tác để hoàn tác.','err');return;}
+    const old=undoStack[undoStack.length-1];if(!old){status('Chưa có thao tác để hoàn tác.','err');return;}
+    if(!validUndoScope(old)||old.scope.region!==currentRegion()||old.scope.date!==currentDate()){
+      status(validUndoScope(old)?`Hoàn tác đang giữ dữ liệu ${old.scope.region.toUpperCase()} · ${old.scope.date}. Tắt tự chuyển, chọn đúng miền/ngày rồi Hoàn tác.`:'Không xác minh được miền/ngày của bản Hoàn tác; giữ nguyên dữ liệu.','err');
+      return;
+    }
+    undoStack.pop();clearedUndoDetached=false;
     origin=old.origin;sourceRegion=old.sourceRegion;sourceDate=old.sourceDate;
     originalChatText=old.originalChatText||'';
     rows=old.rows.map(r=>({...r}));
@@ -556,6 +569,7 @@
     status(ok?'Đã copy '+pick.length+' dòng kết quả':'Không thể copy kết quả.',ok?'ok':'err');
   }
   function beforeRun(){
+    clearedUndoDetached=false;
     if(ledgerActive&&live().length&&
         $('dvInput').value===origin&&currentRegion()===sourceRegion&&currentDate()===sourceDate){
       skipRebuild=true;render();status('Đã giữ nguyên kết quả còn lại; không sinh lại cược đã cắt.','ok');
@@ -574,9 +588,9 @@
     let data;try{data=JSON.parse(localStorage.getItem(STORAGE)||'null')}catch(_){return;}
     if(!validateLedger(data))return;
     const value=$('dvInput').value;
-    let shared='';try{shared=sessionStorage.getItem('KTS_UNIFIED_SHARED_INPUT_V1')||''}catch(_){}
     if(value&&value!==data.origin)return;
-    if(shared&&shared!==data.origin)return;
+    // A sibling's new shared raw message does not replace this mode's
+    // validated, scope-bound partial ledger. Explicit own input still wins.
     origin=data.origin;sourceRegion=data.region;sourceDate=data.date;
     originalChatText=data.raw_original||'';
     rows=data.rows.map(r=>({...r}));groups=data.groups.map(g=>({...g,rowIds:g.rowIds.slice()}));
@@ -691,16 +705,18 @@
       run.click();
     });
     const clear=$('dvClear');
-    if(clear)clear.addEventListener('click',()=>{groups=[];rows=[];selected.clear();origin='';originalChatText='';ledgerActive=false;persist();render();});
+    if(clear)clear.addEventListener('click',()=>{groups=[];rows=[];selected.clear();origin='';originalChatText='';ledgerActive=false;clearedUndoDetached=undoStack.every(validUndoScope);persist();render();});
     run.addEventListener('click',()=>Promise.resolve().then(rebuild));
     input.addEventListener('input',()=>{
+      clearedUndoDetached=false;
       if(!normalizingChat)originalChatText='';
       if(ledgerActive){ledgerActive=false;persist();render();}
     });
     maybeRestore();render();
     window.KTS_DV_UI={beforeRun,beforeClear:snapshot,beforeChatNormalize,noteGeneratedSource,
-      getAutoRegionState:()=>({schema:'KTS_AUTO_REGION_IDLE_V1',
-        idle:!$('dvInput').value&&!$('dvOutput').value&&!ledgerActive&&!rows.length&&!undoStack.length&&!autoRegionClipboardPending})};
+      getAutoRegionState:()=>({schema:'KTS_AUTO_REGION_IDLE_V2',
+        idle:!$('dvInput').value&&!$('dvOutput').value&&!ledgerActive&&!rows.length&&
+          (!undoStack.length||(clearedUndoDetached&&undoStack.every(validUndoScope)))&&!autoRegionClipboardPending})};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
@@ -744,10 +760,38 @@
     shared=text;persist(shared);syncing=true;
     try{
       for(const item of sources()){
+        if(item.el!==origin&&(item.el.readOnly===true||item.el.disabled===true)){
+          // Active mode-owned ledgers can retain ordinary raw source text.
+          // Their read-only view is not an editable shared-input copy.
+          seen.set(item.el,String(item.el.value||''));continue;
+        }
+        if(item.el!==origin&&isExactLedger(item.el.value)){
+          // Another mode's remaining-bet ledger is never a shared raw copy,
+          // even when raw input is merely republished during Undo/recovery.
+          modeLocalLedger.set(item.mode,String(item.el.value));
+          seen.set(item.el,String(item.el.value));continue;
+        }
         if(item.el!==origin&&String(item.el.value||'')!==shared)item.el.value=shared;
         seen.set(item.el,String(item.el.value||''));
       }
     }finally{syncing=false}
+  }
+  function clearSharedRaw(origin){
+    if(!origin||String(origin.value||''))return;
+    const previous=shared;
+    shared='';persist('');seen.set(origin,'');
+    for(const item of sources()){
+      if(item.el===origin||String(item.el.value||'')!==previous||isExactLedger(item.el.value))continue;
+      try{
+        const probe=item.win?.getUnifiedAutoRegionState;
+        const state=typeof probe==='function'?probe.call(item.win):null;
+        // Clear only a positively verified raw-only copy. Active results,
+        // ledgers, Undo, pending actions and old/unknown children stay intact.
+        if(typeof EXPECTED_ENGINE!=='string'||state?.engine!==EXPECTED_ENGINE||
+           state?.schema!=='KTS_AUTO_REGION_IDLE_V2'||state.sharedRawClearSafe!==true)continue;
+        item.el.value='';seen.set(item.el,'');
+      }catch(_){} // Unknown child state is not permission to clear it.
+    }
   }
   function attach(item){
     const el=item.el;
@@ -773,6 +817,7 @@
       if(isExactLedger(now)){
         modeLocalLedger.set(item.mode,now);seen.set(el,now);return;
       }
+      if(el.readOnly===true||el.disabled===true){seen.set(el,now);return;}
       if(!shared&&now)publish(now,el);else if(now!==shared)el.value=shared;
       seen.set(el,String(el.value||''));
     }
@@ -783,11 +828,15 @@
     const ordered=[...list.filter(x=>x.mode===mode),...list.filter(x=>x.mode!==mode)];
     for(const item of ordered){
       const now=String(item.el.value||''),before=seen.get(item.el);
-      if(before!==undefined&&now!==before){publish(now,item.el);break;}
+      if(before!==undefined&&now!==before){
+        if(item.el.readOnly===true||item.el.disabled===true){seen.set(item.el,now);continue;}
+        publish(now,item.el);break;
+      }
     }
   }
   function install(){
     shared=saved();refresh();
+    document.getElementById('dvClear')?.addEventListener('click',()=>clearSharedRaw(document.getElementById('dvInput')));
     for(const id of ['tachFrame','ngangFrame'])document.getElementById(id)?.addEventListener('load',()=>setTimeout(refresh,0));
     document.querySelector('.tabs')?.addEventListener('click',()=>setTimeout(refresh,0));
   }

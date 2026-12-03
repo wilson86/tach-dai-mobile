@@ -1,6 +1,6 @@
 {
-  "version": "1.0.22",
-  "updated": "2026-12-02",
+  "version": "1.0.25",
+  "updated": "2026-12-03",
   "business_engine_sha256": "046935677f9d88468b71246410444c27435c72e1415aeb359c799452584c36eb",
   "contract": "DX_DA_NUMBER_PAIRS_CONTEXTUAL_V2",
   "modes": [
@@ -32,6 +32,6 @@
     "idle_only_atomic_three_mode_sync",
     "checkbox_locks_manual_region"
   ],
-  "notes": "Review candidate; requires Mobile 2.0.33 and Ngang 1.0.31 idle capabilities. No deploy.",
+  "notes": "P0 review candidate: scoped Undo after explicit clear; fixed GMT+7 date; paired V2 idle capability required. NOT DEPLOYED.",
   "auto_region_policy": "FIXED_GMT7_1630_1730_V1"
 }
