@@ -175,7 +175,7 @@
 ;(function installUnifiedMobileUx(){
   'use strict';
   if(typeof document==='undefined') return;
-  const UX_VERSION='1.0.24';
+  const UX_VERSION='1.0.25';
 
   function selectAllText(el){
     if(!el) return;
@@ -765,6 +765,23 @@
       }
     }finally{syncing=false}
   }
+  function clearSharedRaw(origin){
+    if(!origin||String(origin.value||''))return;
+    const previous=shared;
+    shared='';persist('');seen.set(origin,'');
+    for(const item of sources()){
+      if(item.el===origin||String(item.el.value||'')!==previous||isExactLedger(item.el.value))continue;
+      try{
+        const probe=item.win?.getUnifiedAutoRegionState;
+        const state=typeof probe==='function'?probe.call(item.win):null;
+        // Clear only a positively verified raw-only copy. Active results,
+        // ledgers, Undo, pending actions and old/unknown children stay intact.
+        if(typeof EXPECTED_ENGINE!=='string'||state?.engine!==EXPECTED_ENGINE||
+           state?.schema!=='KTS_AUTO_REGION_IDLE_V2'||state.sharedRawClearSafe!==true)continue;
+        item.el.value='';seen.set(item.el,'');
+      }catch(_){} // Unknown child state is not permission to clear it.
+    }
+  }
   function attach(item){
     const el=item.el;
     if(!el.__KTS_UNIFIED_SHARED_INPUT_V1__){
@@ -804,6 +821,7 @@
   }
   function install(){
     shared=saved();refresh();
+    document.getElementById('dvClear')?.addEventListener('click',()=>clearSharedRaw(document.getElementById('dvInput')));
     for(const id of ['tachFrame','ngangFrame'])document.getElementById(id)?.addEventListener('load',()=>setTimeout(refresh,0));
     document.querySelector('.tabs')?.addEventListener('click',()=>setTimeout(refresh,0));
   }
