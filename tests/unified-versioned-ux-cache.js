@@ -13,7 +13,7 @@ const version=JSON.parse(read("version.json")).version;
 const cache=(sw.match(/const CACHE='([^']+)'/u)||[])[1];
 const source=(app.match(/<script src="\.\/unified-core\.js\?ux=([\d.]+)"><\/script>/u)||[])[1];
 const ux=(core.match(/const UX_VERSION='([^']+)'/u)||[])[1];
-assert.equal(version,"1.0.23","release review only: version must advance without downgrade");
+assert.equal(version,"1.0.24","release review only: version must advance without downgrade");
 assert.equal(source,version,"HTML URL must uniquely identify new Unified JavaScript");
 assert.equal(ux,version,"embedded UX version must match shell");
 assert.ok(cache && cache.includes("v"+version+"-"),"service-worker cache key must advance");
@@ -24,5 +24,5 @@ assert.match(core,/if\(output&&!nativeOutput&&!doc\.getElementById\('resultGroup
 assert.equal(app.split("Unified "+version).length-1,1,"displayed Unified version must match metadata once");
 console.log("UNIFIED VERSIONED UX CACHE: PASS");
 
-assert.ok(app.includes('auto-region.js?ux=1.0.23&policy=fixed-gmt7'));
+assert.ok(app.includes('auto-region.js?ux=1.0.24&policy=fixed-gmt7'));
 assert.ok(sw.includes('source-cut-provenance-fixed-gmt7'));

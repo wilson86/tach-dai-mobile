@@ -175,7 +175,7 @@
 ;(function installUnifiedMobileUx(){
   'use strict';
   if(typeof document==='undefined') return;
-  const UX_VERSION='1.0.23';
+  const UX_VERSION='1.0.24';
 
   function selectAllText(el){
     if(!el) return;
@@ -257,6 +257,7 @@
   let sourceRegion='',sourceDate='',skipRebuild=false,originalChatText='',normalizingChat=false;
   let pendingSourceBlocks=null,pendingSourceText='';
   const selected=new Set(),undoStack=[],selectionBindings=[];
+  let clearedUndoDetached=false;
   const live=()=>rows.filter(r=>r.alive);
   const picked=()=>live().filter(r=>selected.has(r.id));
   const byId=id=>rows.find(r=>r.id===id);
@@ -309,8 +310,15 @@
       else localStorage.removeItem(STORAGE);
     }catch(_){}
   }
+  function validUndoScope(old){
+    return old?.scope?.schema==='KTS_UNDO_SCOPE_V1'&&
+      ['mn','mt','mb'].includes(old.scope.region)&&/^\d{4}-\d{2}-\d{2}$/.test(old.scope.date)&&
+      (!old.ledgerActive||(old.sourceRegion===old.scope.region&&old.sourceDate===old.scope.date));
+  }
   function snapshot(){
-    undoStack.push({origin,input:safeText($('dvInput')?.value),output:safeText($('dvOutput')?.value),
+    clearedUndoDetached=false;
+    undoStack.push({scope:{schema:'KTS_UNDO_SCOPE_V1',region:currentRegion(),date:currentDate()},
+      origin,input:safeText($('dvInput')?.value),output:safeText($('dvOutput')?.value),
       rows:rows.map(r=>({...r})),groups:groups.map(g=>({...g,rowIds:g.rowIds.slice()})),
       selected:[...selected],ledgerActive,sourceRegion,sourceDate,originalChatText});
     if(undoStack.length>30)undoStack.shift();
@@ -321,7 +329,12 @@
     el.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function restore(){
-    const old=undoStack.pop();if(!old){status('Chưa có thao tác để hoàn tác.','err');return;}
+    const old=undoStack[undoStack.length-1];if(!old){status('Chưa có thao tác để hoàn tác.','err');return;}
+    if(!validUndoScope(old)||old.scope.region!==currentRegion()||old.scope.date!==currentDate()){
+      status(validUndoScope(old)?`Hoàn tác đang giữ dữ liệu ${old.scope.region.toUpperCase()} · ${old.scope.date}. Tắt tự chuyển, chọn đúng miền/ngày rồi Hoàn tác.`:'Không xác minh được miền/ngày của bản Hoàn tác; giữ nguyên dữ liệu.','err');
+      return;
+    }
+    undoStack.pop();clearedUndoDetached=false;
     origin=old.origin;sourceRegion=old.sourceRegion;sourceDate=old.sourceDate;
     originalChatText=old.originalChatText||'';
     rows=old.rows.map(r=>({...r}));
@@ -556,6 +569,7 @@
     status(ok?'Đã copy '+pick.length+' dòng kết quả':'Không thể copy kết quả.',ok?'ok':'err');
   }
   function beforeRun(){
+    clearedUndoDetached=false;
     if(ledgerActive&&live().length&&
         $('dvInput').value===origin&&currentRegion()===sourceRegion&&currentDate()===sourceDate){
       skipRebuild=true;render();status('Đã giữ nguyên kết quả còn lại; không sinh lại cược đã cắt.','ok');
@@ -691,16 +705,18 @@
       run.click();
     });
     const clear=$('dvClear');
-    if(clear)clear.addEventListener('click',()=>{groups=[];rows=[];selected.clear();origin='';originalChatText='';ledgerActive=false;persist();render();});
+    if(clear)clear.addEventListener('click',()=>{groups=[];rows=[];selected.clear();origin='';originalChatText='';ledgerActive=false;clearedUndoDetached=undoStack.every(validUndoScope);persist();render();});
     run.addEventListener('click',()=>Promise.resolve().then(rebuild));
     input.addEventListener('input',()=>{
+      clearedUndoDetached=false;
       if(!normalizingChat)originalChatText='';
       if(ledgerActive){ledgerActive=false;persist();render();}
     });
     maybeRestore();render();
     window.KTS_DV_UI={beforeRun,beforeClear:snapshot,beforeChatNormalize,noteGeneratedSource,
       getAutoRegionState:()=>({schema:'KTS_AUTO_REGION_IDLE_V2',
-        idle:!$('dvInput').value&&!$('dvOutput').value&&!ledgerActive&&!rows.length&&!undoStack.length&&!autoRegionClipboardPending})};
+        idle:!$('dvInput').value&&!$('dvOutput').value&&!ledgerActive&&!rows.length&&
+          (!undoStack.length||(clearedUndoDetached&&undoStack.every(validUndoScope)))&&!autoRegionClipboardPending})};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

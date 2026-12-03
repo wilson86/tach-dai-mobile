@@ -50,13 +50,13 @@ async function main(){
  await check('old release warmed with all three real caches',`caches.keys().then(ks=>['v2.0.33-','v1.0.31-','v1.0.22-'].every(v=>ks.some(k=>k.includes(v))))`);
  baseline=false;
  await evaluate(`navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.update())))`);
- await wait(`navigator.serviceWorker.getRegistrations().then(rs=>{for(const r of rs)r.waiting?.postMessage({type:'SKIP_WAITING'});return caches.keys().then(ks=>['v2.0.34-','v1.0.32-','v1.0.23-'].every(v=>ks.some(k=>k.includes(v))))})`);
+ await wait(`navigator.serviceWorker.getRegistrations().then(rs=>{for(const r of rs)r.waiting?.postMessage({type:'SKIP_WAITING'});return caches.keys().then(ks=>['v2.0.34-','v1.0.32-','v1.0.24-'].every(v=>ks.some(k=>k.includes(v))))})`);
  await call('Page.reload');await wait(ready);
  await check('updated shell and both children expose V2 capability',`KTS_AUTO_REGION.SCHEMA==='KTS_AUTO_REGION_IDLE_V2'&&['tachFrame','ngangFrame'].every(id=>$(id).contentWindow.getUnifiedAutoRegionState().schema===KTS_AUTO_REGION.SCHEMA)`);
  await check('upgrade preserves localStorage and sessionStorage',`localStorage.getItem('ISSUE6_STORAGE_SENTINEL')==='preserve'&&sessionStorage.getItem('ISSUE6_SESSION_SENTINEL')==='preserve'`);
  await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await call('Page.reload');await wait(ready);
- await check('offline upgrade versions coherent across all four surfaces',`document.body.textContent.includes('Unified 1.0.23')&&$('tachFrame').contentDocument.body.textContent.includes('v2.0.34')&&$('ngangFrame').contentDocument.body.textContent.includes('v1.0.32')&&KTS_DV_UI.getAutoRegionState().schema===KTS_AUTO_REGION.SCHEMA`);
+ await check('offline upgrade versions coherent across all four surfaces',`document.body.textContent.includes('Unified 1.0.24')&&$('tachFrame').contentDocument.body.textContent.includes('v2.0.34')&&$('ngangFrame').contentDocument.body.textContent.includes('v1.0.32')&&KTS_DV_UI.getAutoRegionState().schema===KTS_AUTO_REGION.SCHEMA`);
  await evaluate(`$('autoRegion').checked=true;$('sharedToday').checked=true;window.__qaClock=Date.parse('2026-12-02T09:30:00Z');checkAutoRegion()`);
  await check('offline upgraded timer controller synchronizes fixed GMT+7',`$('sharedRegion').value==='mt'&&['tachFrame','ngangFrame'].every(id=>$(id).contentDocument.getElementById('region').value==='mt')`);
 
