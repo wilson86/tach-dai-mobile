@@ -6,7 +6,7 @@ const chrome=process.env.CHROME_BIN||'C:/Program Files/Google/Chrome/Application
 const A=require('../app/auto-region.js'),assert=require('node:assert/strict');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const reports=[];let proc,ws,server;
-const profile=fs.mkdtempSync(path.join(root,'..','davong-browser-fixture-'));
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'kts-davong-qa-'));
 async function main(){
  server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost'),parts=u.pathname.split('/').filter(Boolean);

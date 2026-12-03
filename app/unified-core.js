@@ -760,6 +760,11 @@
     shared=text;persist(shared);syncing=true;
     try{
       for(const item of sources()){
+        if(item.el!==origin&&(item.el.readOnly===true||item.el.disabled===true)){
+          // Active mode-owned ledgers can retain ordinary raw source text.
+          // Their read-only view is not an editable shared-input copy.
+          seen.set(item.el,String(item.el.value||''));continue;
+        }
         if(item.el!==origin&&isExactLedger(item.el.value)){
           // Another mode's remaining-bet ledger is never a shared raw copy,
           // even when raw input is merely republished during Undo/recovery.
@@ -812,6 +817,7 @@
       if(isExactLedger(now)){
         modeLocalLedger.set(item.mode,now);seen.set(el,now);return;
       }
+      if(el.readOnly===true||el.disabled===true){seen.set(el,now);return;}
       if(!shared&&now)publish(now,el);else if(now!==shared)el.value=shared;
       seen.set(el,String(el.value||''));
     }
@@ -822,7 +828,10 @@
     const ordered=[...list.filter(x=>x.mode===mode),...list.filter(x=>x.mode!==mode)];
     for(const item of ordered){
       const now=String(item.el.value||''),before=seen.get(item.el);
-      if(before!==undefined&&now!==before){publish(now,item.el);break;}
+      if(before!==undefined&&now!==before){
+        if(item.el.readOnly===true||item.el.disabled===true){seen.set(item.el,now);continue;}
+        publish(now,item.el);break;
+      }
     }
   }
   function install(){
