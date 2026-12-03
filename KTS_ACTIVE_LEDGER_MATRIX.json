@@ -16,7 +16,7 @@
   "CACHE_STATUS": "Review-only Mobile2.0.36/Unified1.0.26/Ngang1.0.33; changed version/cache static checks passed; new native active-state test pending",
   "CHECKPOINT_STATUS": "Official dedicated cessation7379299043/7379304979; receiving/admission7379399850",
   "TESTS_PASS_FAIL_SKIP": "New source output4PASS; first monitored3caseGREEN exit0; final4case monitor exit unknown. Old36/59/8/native23/native6 NOT_RUN_NO_REPLAY.",
-  "ANDRIOID": "NOT_RUN_REQUIRES_SEPARATELY_APPROVED_DEPLOYMENT",
+  "ANDROID": "NOT_RUN_REQUIRES_SEPARATELY_APPROVED_DEPLOYMENT",
   "HUMAN_UAT": "NOT_RUN",
   "CI": "NOT_RUN_FOR_NEW_BRANCH",
   "COST_USD": 0,
