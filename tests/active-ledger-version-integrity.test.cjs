@@ -77,3 +77,15 @@ test('legacy Undo with mismatched source, raw, scope or invalid rows stays held 
     assert.equal(x.store.getItem(key),before.bytes);
   }
 });
+
+test('legacy immutable row provenance must match parent while the valid lookalike restores',async()=>{
+  for(const change of [s=>s.rows[1].text='DIFFERENT_SOURCE_ROW',s=>s.rows[1].sourceLine=99,
+    s=>s.rows.reverse(),s=>s.groups[0].key='DIFFERENT_GROUP']){
+    const data=ledger();delete data.undo[0].scope;change(data.undo[0]);
+    const x=load(modern,data),before={output:x.nodes.dvOutput.value,bytes:x.store.getItem(key)};
+    await x.nodes.dvUndo.click();
+    assert.equal(x.nodes.dvOutput.value,before.output);assert.equal(x.store.getItem(key),before.bytes);
+  }
+  const data=ledger();delete data.undo[0].scope;const x=load(modern,data);
+  await x.nodes.dvUndo.click();assert.equal(x.nodes.dvOutput.value,snapshot().output);
+});

@@ -104,6 +104,17 @@ async function main(){
  await evaluate("document.getElementById('dvUndo').click()");
  await check('malformed nested Undo remains held without altering active source or stored bytes',
   rawCheck+"&&document.getElementById('dvOutput').value==='SYNTHETIC_SOURCE_B\\nSYNTHETIC_SOURCE_C'&&localStorage.getItem("+JSON.stringify(key)+")==="+JSON.stringify(badBytes));
+ for(const variant of ['text','sourceLine','scope']){
+  const forged=structuredClone(currentData);forged.undo=[structuredClone(before)];delete forged.undo[0].scope;
+  if(variant==='text')forged.undo[0].rows[1].text='FOREIGN_SAME_RAW';
+  else if(variant==='sourceLine')forged.undo[0].rows[1].sourceLine=99;
+  else forged.undo[0].sourceRegion='mb';
+  const bytes=JSON.stringify(forged);
+  await evaluate("localStorage.setItem("+JSON.stringify(key)+","+JSON.stringify(bytes)+")");
+  await call('Page.reload');await wait(ready);await evaluate("document.getElementById('dvUndo').click()");
+  await check('legacy '+variant+' mismatch remains held with exact raw/active ledger bytes',
+   rawCheck+"&&document.getElementById('dvOutput').value==='SYNTHETIC_SOURCE_B\\nSYNTHETIC_SOURCE_C'&&localStorage.getItem("+JSON.stringify(key)+")==="+JSON.stringify(bytes));
+ }
  await check('new active ledger flow raises no uncaught page exceptions',JSON.stringify(exceptions.length===0));
  console.log(JSON.stringify({pass:reports.length,fail:0,scope:'SYNTHETIC_ACTIVE_LEDGER_ONLY_NOT_MONEY_OR_HUMAN_UAT',profile,report:reports}));
  await call('Browser.close').catch(()=>{});

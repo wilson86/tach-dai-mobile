@@ -331,6 +331,11 @@
     if(old.ledgerActive!==true||old.origin!==parent.origin||old.input!==parent.origin||
        old.sourceRegion!==parent.region||old.sourceDate!==parent.date||
        (old.originalChatText||old.origin)!==(parent.raw_original||parent.origin))return old;
+    if(old.rows.length!==parent.rows.length||old.groups.length!==parent.groups.length||
+       old.rows.some((r,i)=>{const p=parent.rows[i];return r.id!==p.id||r.text!==p.text||
+         r.groupId!==p.groupId||r.sourceLine!==p.sourceLine})||
+       old.groups.some((g,i)=>{const p=parent.groups[i];return g.id!==p.id||g.type!==p.type||
+         g.key!==p.key||g.rowIds.length!==p.rowIds.length||g.rowIds.some((id,j)=>id!==p.rowIds[j])}))return old;
     return {...old,scope:{schema:'KTS_UNDO_SCOPE_V1',region:old.sourceRegion,date:old.sourceDate}};
   }
   function snapshot(){
